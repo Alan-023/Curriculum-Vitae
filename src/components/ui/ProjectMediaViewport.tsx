@@ -15,10 +15,22 @@ export const ProjectMediaViewport: React.FC<ProjectMediaViewportProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [videoReady, setVideoReady] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [imgFailed, setImgFailed] = useState(false);
+
+  const gallery = project.gallery;
+  const hasGallery = Boolean(gallery && gallery.length > 0);
+  const currentSlide = hasGallery ? (gallery![activeSlide] ?? gallery![0]) : null;
+  const showingImage = Boolean(currentSlide && !imgFailed);
+
+  useEffect(() => {
+    setActiveSlide(0);
+    setImgFailed(false);
+  }, [project.id]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || videoReady) return;
+    if (!canvas || videoReady || showingImage) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -66,7 +78,31 @@ export const ProjectMediaViewport: React.FC<ProjectMediaViewportProps> = ({
         ctx.stroke();
       }
 
-      if (project.shaderTheme === 'pos-prism') {
+      if (project.shaderTheme === 'cinema-cloud') {
+        const nodes = [
+          { x: w * 0.18, y: h * 0.52, c: 'rgba(244,63,94,0.45)' },
+          { x: w * 0.42, y: h * 0.36, c: 'rgba(56,189,248,0.40)' },
+          { x: w * 0.66, y: h * 0.64, c: 'rgba(244,63,94,0.38)' },
+          { x: w * 0.84, y: h * 0.44, c: 'rgba(52,211,153,0.42)' },
+        ];
+        for (const n of nodes) {
+          const grad = ctx.createRadialGradient(n.x, n.y, 2, n.x, n.y, 76);
+          grad.addColorStop(0, n.c);
+          grad.addColorStop(1, 'rgba(244,63,94,0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.beginPath();
+        for (let x = 20; x <= w - 20; x += 6) {
+          const nx = x / w;
+          const y = h * 0.54 + Math.sin(nx * 9 + t * 2.4) * 20 + Math.cos(nx * 5 - t * 1.4) * 10;
+          if (x === 20) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.88)';
+        ctx.lineWidth = 2.1;
+        ctx.stroke();
+      } else if (project.shaderTheme === 'pos-prism') {
         for (let i = 0; i < 4; i++) {
           const cx = w * (0.22 + i * 0.19) + Math.sin(t * 1.4 + i) * 18;
           const cy = h * 0.52 + Math.cos(t * 1.1 + i * 1.7) * 22;
@@ -163,11 +199,31 @@ export const ProjectMediaViewport: React.FC<ProjectMediaViewportProps> = ({
       window.removeEventListener('resize', resize);
       cancelAnimationFrame(rafId);
     };
-  }, [project.shaderTheme, isActive, videoReady]);
+  }, [project.shaderTheme, isActive, videoReady, showingImage]);
 
   return (
-    <div className="relative h-44 w-full overflow-hidden rounded-[18px] border border-white/10 bg-[#05070e]">
-      {project.videoUrl && !videoFailed && (
+    <div className="relative h-44 sm:h-48 w-full overflow-hidden rounded-[18px] border border-white/10 bg-[#05070e]">
+      {showingImage && currentSlide && (
+        <>
+          <img
+            src={currentSlide.src}
+            alt={`${project.title} — ${currentSlide.label}`}
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+            className={`absolute inset-0 h-full w-full transition-all duration-500 ${
+              currentSlide.fit === 'contain'
+                ? 'object-contain bg-[#060913] p-2'
+                : 'object-cover'
+            }`}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/45"
+          />
+        </>
+      )}
+
+      {!showingImage && project.videoUrl && !videoFailed && (
         <video
           src={project.videoUrl}
           autoPlay
@@ -182,20 +238,49 @@ export const ProjectMediaViewport: React.FC<ProjectMediaViewportProps> = ({
         />
       )}
 
-      {!videoReady && <canvas ref={canvasRef} className="h-full w-full block" />}
+      {!showingImage && !videoReady && <canvas ref={canvasRef} className="h-full w-full block" />}
 
       <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between">
-        <span className="font-mono-tech inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-2.5 py-1 text-[10px] tracking-widest text-slate-200 backdrop-blur-md">
+        <span className="font-mono-tech inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[10px] tracking-widest text-slate-200 backdrop-blur-md">
           <span
             className="h-1.5 w-1.5 rounded-full animate-pulse"
             style={{ backgroundColor: project.accentHex }}
           />
           {badgeLabel}
         </span>
-        <span className="font-mono-tech rounded-full border border-white/10 bg-black/40 px-2.5 py-0.5 text-[10px] text-slate-300 backdrop-blur-md">
+        <span className="font-mono-tech rounded-full border border-white/10 bg-black/55 px-2.5 py-0.5 text-[10px] text-slate-300 backdrop-blur-md">
           {project.index} // LIVE
         </span>
       </div>
+
+      {hasGallery && gallery!.length > 1 && (
+        <div
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+          className="absolute inset-x-3 bottom-2.5 z-10 flex flex-wrap items-center justify-center gap-1.5"
+        >
+          {gallery!.map((item, idx) => {
+            const selected = idx === activeSlide;
+            return (
+              <button
+                key={item.src}
+                type="button"
+                onClick={() => {
+                  setImgFailed(false);
+                  setActiveSlide(idx);
+                }}
+                className={`font-mono-tech rounded-full border px-2.5 py-0.5 text-[10px] tracking-wide backdrop-blur-md transition cursor-pointer ${
+                  selected
+                    ? 'border-white/45 bg-white/22 text-white shadow-[0_0_12px_rgba(244,63,94,0.35)]'
+                    : 'border-white/15 bg-black/60 text-slate-300 hover:border-white/35 hover:text-white'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

@@ -11,6 +11,12 @@ export interface PipelineNode {
   accent: string;
 }
 
+export interface ProjectGalleryItem {
+  src: string;
+  label: string;
+  fit?: 'cover' | 'contain';
+}
+
 export interface ProjectItem {
   id: string;
   index: string;
@@ -21,7 +27,10 @@ export interface ProjectItem {
   impactHeadline: string;
   bullets: string[];
   videoUrl?: string;
-  shaderTheme: 'pos-prism' | 'bio-pulse' | 'queue-matrix' | 'analytics-wave' | 'cyber-vault';
+  gallery?: ProjectGalleryItem[];
+  repoUrl?: string;
+  repoLabel?: string;
+  shaderTheme: 'cinema-cloud' | 'pos-prism' | 'bio-pulse' | 'queue-matrix' | 'analytics-wave' | 'cyber-vault';
   accentHex: string;
 }
 
@@ -321,8 +330,32 @@ export const PORTFOLIO_DATA: Record<Language, PortfolioContent> = {
       mediaBadge: 'LIVE TELEMETRY',
       items: [
         {
-          id: 'restaurant-pos',
+          id: 'dropforge-cinema',
           index: '01',
+          title: 'DropForge: Cinema Premiere Edition',
+          role: 'Cloud Architect & Full Stack Engineer',
+          category: 'AWS Multi-AZ · 60 FPS WebGL 3D · FinOps',
+          stack: ['AWS Multi-AZ', 'FastAPI', 'DynamoDB', 'SNS/SQS + RDS', 'Three.js / Blender', 'Lambda FinOps'],
+          impactHeadline: 'Zero-overselling flash-drop ticketing with 0.00% RPO, 60 FPS 3D POV & GreenOps',
+          bullets: [
+            'Architected a 9-service AWS Multi-AZ platform (ALB, EC2 ASG, DynamoDB atomic locks, SNS/SQS Fan-Out, RDS MariaDB, S3, Lambda) via zero-click boto3 IaC—verified at 0% RPO and 4.01s persistence RTO under dual-fault chaos tests.',
+            'Engineered a 60 FPS Three.js WebGL cinema from a headless Blender Cycles Draco GLB (0.94 MiB, 20 draw calls) with first-person seat POV, HMAC-SHA256 S3 receipts, and pure-JS ISO/IEC 18004 QR passes.',
+            'Built an autonomous AWS Lambda + EventBridge FinOps/GreenOps right-sizer saving $91/yr and 5.65 kg CO₂e/yr, backed by 57 pytest contract & parity tests.',
+          ],
+          gallery: [
+            { src: '/projects/dropforge/auditorium-3d.webp', label: '3D Auditorium' },
+            { src: '/projects/dropforge/vip-pov.webp', label: 'VIP Sofa POV' },
+            { src: '/projects/dropforge/cloud-finops.webp', label: 'AWS FinOps' },
+            { src: '/projects/dropforge/architecture.webp', label: 'Architecture', fit: 'contain' },
+          ],
+          repoUrl: 'https://github.com/Alan-023/Drop-Forge-NextGen-Cinema',
+          repoLabel: 'GitHub Repo',
+          shaderTheme: 'cinema-cloud',
+          accentHex: '#f43f5e',
+        },
+        {
+          id: 'restaurant-pos',
+          index: '02',
           title: 'Restaurant POS & Real-Time Dashboard',
           role: 'Full Stack Architect & UI Engineer',
           category: 'Microservices Workflow · FinTech Checkout',
@@ -339,7 +372,7 @@ export const PORTFOLIO_DATA: Record<Language, PortfolioContent> = {
         },
         {
           id: 'mypethealth',
-          index: '02',
+          index: '03',
           title: 'MyPetHealth — Clinical Vet Platform',
           role: 'Project Manager (Scrum) & Lead Full Stack Dev',
           category: 'Healthcare SDLC · Custom SVG Motion',
@@ -355,7 +388,7 @@ export const PORTFOLIO_DATA: Record<Language, PortfolioContent> = {
         },
         {
           id: 'erp-paraiso',
-          index: '03',
+          index: '04',
           title: 'ERP & Automated Queue “El Paraíso”',
           role: 'Full Stack Systems Developer',
           category: 'Enterprise ERP · Conversational Automation',
@@ -371,7 +404,7 @@ export const PORTFOLIO_DATA: Record<Language, PortfolioContent> = {
         },
         {
           id: 'abarrotes-romero',
-          index: '04',
+          index: '05',
           title: 'Inventory & BI Suite “Abarrotes Romero”',
           role: 'Software Developer',
           category: 'Desktop Operations · Automated Reporting',
@@ -438,6 +471,7 @@ export const PORTFOLIO_DATA: Record<Language, PortfolioContent> = {
             'C#',
             '.NET',
             'ASP.NET Web APIs',
+            'FastAPI',
             'DevWinUI (XAML)',
             'SAP RPA',
             'Process Queues & Orchestration',
@@ -459,6 +493,7 @@ export const PORTFOLIO_DATA: Record<Language, PortfolioContent> = {
             'Next.js',
             'TypeScript',
             'Three.js / R3F',
+            'Blender (bpy / Draco GLB)',
             'GSAP ScrollTrigger',
             'Tailwind CSS',
             'Liquid Glass SVG/GLSL',
@@ -470,13 +505,16 @@ export const PORTFOLIO_DATA: Record<Language, PortfolioContent> = {
           title: 'Cloud, Containers & Persistence',
           tag: 'INFRASTRUCTURE',
           description:
-            'On-premise containerized clusters, relational audit stores, and AWS cloud deployments.',
+            'On-premise containerized clusters, relational audit stores, and high-availability AWS Multi-AZ architectures.',
           skills: [
             'Docker',
             'SQL Server',
-            'MySQL',
+            'MySQL / MariaDB',
+            'DynamoDB',
             'MongoDB',
-            'AWS (EC2, S3)',
+            'AWS (ALB, EC2 ASG, RDS)',
+            'AWS (SNS/SQS, S3, Lambda)',
+            'CloudWatch & boto3 IaC',
             'On-Premise Servers',
             'Vercel',
             'Git / GitHub CI',
@@ -718,8 +756,32 @@ export const PORTFOLIO_DATA: Record<Language, PortfolioContent> = {
       mediaBadge: 'TELEMETRÍA VIVA',
       items: [
         {
-          id: 'restaurant-pos',
+          id: 'dropforge-cinema',
           index: '01',
+          title: 'DropForge: Edición Cine Premiere',
+          role: 'Arquitecto Cloud & Full Stack Engineer',
+          category: 'AWS Multi-AZ · WebGL 3D 60 FPS · FinOps',
+          stack: ['AWS Multi-AZ', 'FastAPI', 'DynamoDB', 'SNS/SQS + RDS', 'Three.js / Blender', 'Lambda FinOps'],
+          impactHeadline: 'Taquilla flash-drop sin sobreventa con 0.00% RPO, POV 3D a 60 FPS y GreenOps',
+          bullets: [
+            'Arquitecté una plataforma AWS Multi-AZ de 9 servicios (ALB, EC2 ASG, bloqueos atómicos en DynamoDB, Fan-Out SNS/SQS, RDS MariaDB, S3 y Lambda) con IaC en boto3—validada con 0% RPO y 4.01s de RTO bajo pruebas reales de Chaos.',
+            'Desarrollé una sala 3D en Three.js a 60 FPS desde un modelo Blender Cycles Draco GLB (0.94 MiB, 20 draw calls) con vista POV por butaca, boletos firmados HMAC-SHA256 en S3 y QR ISO/IEC 18004 sin APIs externas.',
+            'Implementé un motor autónomo FinOps/GreenOps con AWS Lambda + EventBridge ahorrando $91 USD/año y 5.65 kg CO₂e/año, respaldado por 57 pruebas automatizadas con pytest.',
+          ],
+          gallery: [
+            { src: '/projects/dropforge/auditorium-3d.webp', label: 'Sala 3D' },
+            { src: '/projects/dropforge/vip-pov.webp', label: 'POV VIP' },
+            { src: '/projects/dropforge/cloud-finops.webp', label: 'AWS FinOps' },
+            { src: '/projects/dropforge/architecture.webp', label: 'Arquitectura', fit: 'contain' },
+          ],
+          repoUrl: 'https://github.com/Alan-023/Drop-Forge-NextGen-Cinema',
+          repoLabel: 'Repo GitHub',
+          shaderTheme: 'cinema-cloud',
+          accentHex: '#f43f5e',
+        },
+        {
+          id: 'restaurant-pos',
+          index: '02',
           title: 'Restaurant POS & Dashboard en Tiempo Real',
           role: 'Arquitecto Full Stack & UI Engineer',
           category: 'Flujo Microservicios · Checkout PayPal',
@@ -736,7 +798,7 @@ export const PORTFOLIO_DATA: Record<Language, PortfolioContent> = {
         },
         {
           id: 'mypethealth',
-          index: '02',
+          index: '03',
           title: 'MyPetHealth — Sistema Clínico Veterinario',
           role: 'Project Manager (Scrum) & Lead Dev',
           category: 'SDLC Clínico · Animación SVG a Medida',
@@ -752,7 +814,7 @@ export const PORTFOLIO_DATA: Record<Language, PortfolioContent> = {
         },
         {
           id: 'erp-paraiso',
-          index: '03',
+          index: '04',
           title: 'ERP y Cola Automatizada “El Paraíso”',
           role: 'Full Stack Developer',
           category: 'ERP Administrativo · Automatización WhatsApp',
@@ -768,7 +830,7 @@ export const PORTFOLIO_DATA: Record<Language, PortfolioContent> = {
         },
         {
           id: 'abarrotes-romero',
-          index: '04',
+          index: '05',
           title: 'Inventario y Reportes BI “Abarrotes Romero”',
           role: 'Software Developer',
           category: 'Operación Desktop · Reportes PDF Automáticos',
@@ -835,6 +897,7 @@ export const PORTFOLIO_DATA: Record<Language, PortfolioContent> = {
             'C#',
             '.NET',
             'ASP.NET Web APIs',
+            'FastAPI',
             'DevWinUI (XAML)',
             'SAP RPA',
             'Colas Asíncronas y Orquestación',
@@ -856,6 +919,7 @@ export const PORTFOLIO_DATA: Record<Language, PortfolioContent> = {
             'Next.js',
             'TypeScript',
             'Three.js / R3F',
+            'Blender (bpy / Draco GLB)',
             'GSAP ScrollTrigger',
             'Tailwind CSS',
             'Liquid Glass SVG/GLSL',
@@ -867,13 +931,16 @@ export const PORTFOLIO_DATA: Record<Language, PortfolioContent> = {
           title: 'Cloud, Contenedores y Bases de Datos',
           tag: 'INFRAESTRUCTURA',
           description:
-            'Clústeres contenerizados on-premise, auditoría SQL y despliegues de alta disponibilidad en AWS.',
+            'Clústeres contenerizados on-premise, auditoría SQL y arquitecturas de alta disponibilidad en AWS Multi-AZ.',
           skills: [
             'Docker',
             'SQL Server',
-            'MySQL',
+            'MySQL / MariaDB',
+            'DynamoDB',
             'MongoDB',
-            'AWS (EC2, S3)',
+            'AWS (ALB, EC2 ASG, RDS)',
+            'AWS (SNS/SQS, S3, Lambda)',
+            'CloudWatch y boto3 IaC',
             'Servidores On-Premise',
             'Vercel',
             'Git / GitHub CI',

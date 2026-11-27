@@ -99,6 +99,7 @@ flowchart LR
 
 | Proyecto | Rol | Arquitectura y Stack | Impacto de Ingeniería |
 | :--- | :--- | :--- | :--- |
+| **[DropForge: Edición Cine Premiere](https://github.com/Alan-023/Drop-Forge-NextGen-Cinema)** | Arquitecto Cloud & Full Stack Engineer | `AWS Multi-AZ (9 Servicios)` · `FastAPI` · `DynamoDB` · `SNS/SQS` · `RDS MariaDB` · `Three.js` · `Blender Draco GLB` · `Lambda FinOps` | Plataforma de taquilla flash-drop desplegada con IaC cero clics en `boto3`, validada con **0.00% RPO**, **4.01s de RTO** y **0 sobreventa** bajo pruebas reales de Chaos; cine **WebGL 3D a 60 FPS** (`0.94 MiB`, `20 draw calls`), boletos firmados **HMAC-SHA256** en S3, **QR ISO/IEC 18004** offline, **57 pruebas pytest** y motor autónomo **FinOps/GreenOps** que ahorra **$91 USD/año** y **5.65 kg CO₂e/año**. |
 | **Restaurant POS & Dashboard en Tiempo Real** | Arquitecto Full Stack & UI Engineer | `Laravel` · `Tailwind CSS` · `REST APIs` · `PayPal API` · `Postman` | Plataforma inspirada en microservicios que sincroniza meseros, colas de cocina en vivo y pagos seguros con **PayPal API**, junto a un dashboard BI **Glassmorphism/Neumorphism** validado al 100% con **Postman**. |
 | **MyPetHealth — Sistema Clínico Veterinario** | Project Manager (Scrum) & Lead Dev | `Python Full Stack` · `Auth Seguro` · `BD Relacional` · `Neumorphism` · `SVG` · `Scrum` | Dirigí el ciclo completo de software (SDLC) bajo **Scrum**, desarrollando autenticación cifrada y expedientes médicos sobre una interfaz **Neumorphism** con animaciones vectoriales **SVG** personalizadas. |
 | **ERP y Cola Automatizada “El Paraíso”** | Full Stack Systems Developer | `Java Servlets` · `MySQL` · `WhatsApp API` · `Production Queues` | ERP administrativo integrado con portal de pedidos sobre transacciones **MySQL**, con automatización vía **WhatsApp API** que inyecta pedidos confirmados directamente a la Cola de Producción de cocina en tiempo real. |
@@ -123,9 +124,9 @@ flowchart LR
 | Dominio | Tecnologías y Capacidades |
 | :--- | :--- |
 | **Lenguajes** | `C#` · `Python` · `JavaScript (ES6+)` · `TypeScript` · `SQL` · `PHP` · `Java` · `Visual Basic (VB.NET)` · `HTML5` · `CSS3` · `XAML` |
-| **Backend, Desktop y RPA** | `.NET` · `ASP.NET Web APIs` · `DevWinUI` · `SAP RPA` · `Colas Asíncronas y Orquestación` · `Watchdog Concurrency` · `Excel Interop` · `Laravel` · `Java Servlets` · `REST APIs` |
-| **Frontend, WebGL y UI/UX** | `React.js` · `Next.js` · `Three.js / React Three Fiber` · `GSAP ScrollTrigger` · `Lenis` · `Tailwind CSS` · `Shaders GLSL` · `Liquid Glass / Glassmorphism / Neumorphism` · `SVG Custom` · `Google Analytics` |
-| **Cloud, Contenedores y Datos** | `Docker` · `SQL Server` · `MySQL` · `MongoDB` · `AWS (EC2, S3)` · `Servidores On-Premise` · `Vercel` · `Git / GitHub CI` · `Postman` |
+| **Backend, Desktop y RPA** | `.NET` · `ASP.NET Web APIs` · `FastAPI` · `DevWinUI` · `SAP RPA` · `Colas Asíncronas y Orquestación` · `Watchdog Concurrency` · `Excel Interop` · `Laravel` · `Java Servlets` · `REST APIs` |
+| **Frontend, WebGL y UI/UX** | `React.js` · `Next.js` · `Three.js / React Three Fiber` · `Blender (bpy / Draco GLB)` · `GSAP ScrollTrigger` · `Lenis` · `Tailwind CSS` · `Shaders GLSL` · `Liquid Glass / Glassmorphism / Neumorphism` · `SVG Custom` · `Google Analytics` |
+| **Cloud, Contenedores y Datos** | `Docker` · `SQL Server` · `MySQL / MariaDB` · `DynamoDB` · `MongoDB` · `AWS (ALB, EC2 ASG, RDS, SNS/SQS, S3, Lambda, CloudWatch)` · `boto3 IaC` · `Servidores On-Premise` · `Vercel` · `Git / GitHub CI` · `Postman` |
 | **Gobierno y Liderazgo** | `Scrum (SFPC)` · `Roadmaps Gantt` · `Bitácoras de Auditoría` · `Liderazgo Técnico Multifuncional` · `Comunicación Ejecutiva Asertiva` · `Customer Obsession` |
 
 ---

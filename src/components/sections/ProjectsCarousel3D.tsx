@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, Code2, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Code2, ExternalLink, Github, Sparkles } from 'lucide-react';
 import { LiquidGlassCard } from '../ui/LiquidGlassCard';
 import { ProjectMediaViewport } from '../ui/ProjectMediaViewport';
 import { motionState } from '../../store/motionState';
@@ -112,10 +112,10 @@ export const ProjectsCarousel3D: React.FC<ProjectsCarousel3DProps> = ({ content 
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="relative mt-10 min-h-[590px] sm:min-h-[560px] w-full select-none touch-pan-y cursor-grab active:cursor-grabbing"
+        className="relative mt-10 w-full select-none touch-pan-y cursor-grab active:cursor-grabbing"
         style={{ perspective: '1500px' }}
       >
-        <div className="relative flex h-full w-full items-center justify-center">
+        <div className="relative grid w-full place-items-start justify-items-center">
           {content.items.map((project, idx) => {
             const offset = getSignedOffset(idx);
             const absOffset = Math.abs(offset);
@@ -138,7 +138,7 @@ export const ProjectsCarousel3D: React.FC<ProjectsCarousel3DProps> = ({ content 
                   zIndex: 30 - absOffset * 10,
                   pointerEvents: visible ? 'auto' : 'none',
                 }}
-                className="w-full max-w-2xl transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] [ grid-area:1/1 ] absolute top-0"
+                className="col-start-1 row-start-1 w-full max-w-2xl transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
               >
                 <LiquidGlassCard
                   tiltStrength={isCenter ? 4 : 0}
@@ -184,15 +184,32 @@ export const ProjectsCarousel3D: React.FC<ProjectsCarousel3DProps> = ({ content 
                     ))}
                   </ul>
 
-                  <div className="mt-5 flex flex-wrap gap-2 border-t border-white/10 pt-4">
-                    {project.stack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="font-mono-tech rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-1 text-[11px] text-slate-200"
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+                    <div className="flex flex-wrap gap-2">
+                      {project.stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="font-mono-tech rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-1 text-[11px] text-slate-200"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+
+                    {project.repoUrl && (
+                      <a
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={(e) => e.stopPropagation()}
+                        className="font-mono-tech inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.08] px-3 py-1 text-[11px] font-medium text-white transition hover:border-cyan-300/60 hover:bg-cyan-400/15"
                       >
-                        {tech}
-                      </span>
-                    ))}
+                        <Github className="h-3.5 w-3.5 text-cyan-300" />
+                        <span>{project.repoLabel ?? 'GitHub'}</span>
+                        <ExternalLink className="h-3 w-3 opacity-70" />
+                      </a>
+                    )}
                   </div>
                 </LiquidGlassCard>
               </div>
@@ -202,7 +219,7 @@ export const ProjectsCarousel3D: React.FC<ProjectsCarousel3DProps> = ({ content 
       </div>
 
       {/* Dot Indicators + Drag Telemetry */}
-      <div className="mt-4 flex flex-col items-center gap-3">
+      <div className="mt-7 flex flex-col items-center gap-3">
         <div className="flex items-center gap-2">
           {content.items.map((p, idx) => (
             <button

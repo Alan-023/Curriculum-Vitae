@@ -99,6 +99,7 @@ flowchart LR
 
 | Project | Role | Architecture & Stack | Engineering Impact |
 | :--- | :--- | :--- | :--- |
+| **[DropForge: Cinema Premiere Edition](https://github.com/Alan-023/Drop-Forge-NextGen-Cinema)** | Cloud Architect & Full Stack Engineer | `AWS Multi-AZ (9 Services)` · `FastAPI` · `DynamoDB` · `SNS/SQS` · `RDS MariaDB` · `Three.js` · `Blender Draco GLB` · `Lambda FinOps` | Zero-click `boto3` IaC flash-drop ticketing platform verified at **0.00% RPO**, **4.01s persistence RTO**, and **0 overselling** under dual-fault chaos tests; paired with a **60 FPS 3D WebGL** cinema (`0.94 MiB`, `20 draw calls`), **HMAC-SHA256** S3 receipts, offline **ISO/IEC 18004 QR** passes, **57 pytest** suites, and autonomous **FinOps/GreenOps** right-sizing saving **$91/yr** & **5.65 kg CO₂e/yr**. |
 | **Restaurant POS & Real-Time Dashboard** | Full Stack Architect & UI Engineer | `Laravel` · `Tailwind CSS` · `REST APIs` · `PayPal API` · `Postman` | Architected a microservices-inspired workflow synchronizing waiter terminals, live kitchen queues, and encrypted **PayPal API** checkout, paired with a real-time **Glassmorphism/Neumorphism** BI dashboard verified across peak scenarios with **Postman**. |
 | **MyPetHealth — Clinical Vet System** | Project Manager (Scrum) & Lead Dev | `Python Full Stack` · `Secure Auth` · `Relational DB` · `Neumorphism` · `SVG` · `Scrum` | Directed end-to-end SDLC delivery under **Scrum**, engineering encrypted authentication and clinical record backends paired with a tactile **Neumorphism** UI and custom choreographed **SVG** loading animations. |
 | **ERP & Automated Queue “El Paraíso”** | Full Stack Systems Developer | `Java Servlets` · `MySQL` · `WhatsApp API` · `Production Queues` | Unified an administrative ERP and client ordering portal on normalized **MySQL** transactions, building **WhatsApp API** automation that injects payment-confirmed web orders directly into the live Kitchen Production Queue without human relay. |
@@ -123,9 +124,9 @@ flowchart LR
 | Domain | Technologies & Capabilities |
 | :--- | :--- |
 | **Languages** | `C#` · `Python` · `JavaScript (ES6+)` · `TypeScript` · `SQL` · `PHP` · `Java` · `Visual Basic (VB.NET)` · `HTML5` · `CSS3` · `XAML` |
-| **Backend, Desktop & RPA** | `.NET` · `ASP.NET Web APIs` · `DevWinUI` · `SAP RPA` · `Async Process Queues & Orchestration` · `Watchdog Concurrency` · `Excel Interop` · `Laravel` · `Java Servlets` · `REST APIs` |
-| **Frontend, WebGL & UI/UX** | `React.js` · `Next.js` · `Three.js / React Three Fiber` · `GSAP ScrollTrigger` · `Lenis` · `Tailwind CSS` · `GLSL Shaders` · `Liquid Glass / Glassmorphism / Neumorphism` · `Custom SVG` · `Google Analytics` |
-| **Cloud, Containers & Data** | `Docker` · `SQL Server` · `MySQL` · `MongoDB` · `AWS (EC2, S3)` · `On-Premise Servers` · `Vercel` · `Git / GitHub CI` · `Postman` |
+| **Backend, Desktop & RPA** | `.NET` · `ASP.NET Web APIs` · `FastAPI` · `DevWinUI` · `SAP RPA` · `Async Process Queues & Orchestration` · `Watchdog Concurrency` · `Excel Interop` · `Laravel` · `Java Servlets` · `REST APIs` |
+| **Frontend, WebGL & UI/UX** | `React.js` · `Next.js` · `Three.js / React Three Fiber` · `Blender (bpy / Draco GLB)` · `GSAP ScrollTrigger` · `Lenis` · `Tailwind CSS` · `GLSL Shaders` · `Liquid Glass / Glassmorphism / Neumorphism` · `Custom SVG` · `Google Analytics` |
+| **Cloud, Containers & Data** | `Docker` · `SQL Server` · `MySQL / MariaDB` · `DynamoDB` · `MongoDB` · `AWS (ALB, EC2 ASG, RDS, SNS/SQS, S3, Lambda, CloudWatch)` · `boto3 IaC` · `On-Premise Servers` · `Vercel` · `Git / GitHub CI` · `Postman` |
 | **Governance & Leadership** | `Scrum (SFPC)` · `Gantt Roadmaps` · `Automated Audit Trails` · `Cross-Functional Technical Leadership` · `Assertive Stakeholder & Executive Alignment` · `Customer Obsession` |
 
 ---
