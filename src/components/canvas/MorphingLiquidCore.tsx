@@ -1,8 +1,9 @@
-import React, { useRef, useMemo } from 'react';
+import React, { useRef, useMemo, useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Float, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { motionState } from '../../store/motionState';
+import { createLiquidPrismMaterial } from '../../lib/createLiquidPrismMaterial';
 
 export const LIQUID_CORE_GLB_PATH = '/models/aumovio-prism.glb';
 
@@ -25,10 +26,10 @@ interface ExtractedCoreAssets {
 /**
  * Chained 3D Refractive Artifact modeled & baked in Blender Cycles:
  *  - Precision Low-Poly Torus-Knot Core with baked High-Poly Normal + Physical Thickness maps
- *    rendered via Native Three.js r174 MeshPhysicalMaterial (single-pass transmission + RGB dispersion,
- *    eliminating expensive multi-FBO backside passes).
- *  - Precision-beveled 32-facet Quantum Seed ("Atom"), machined diamond-bezel Gyroscopic Rings,
- *    and shared instanced-geometry Satellite Prisms.
+ *    rendered via custom single-pass LiquidPrismMaterial (wide prismatic RGB refraction +
+ *    zero-FBO simulated double-wall studio reflection).
+ *  - Luminous 32-facet beveled Quantum Atom Seed, glowing 128-segment diamond-bezel Gyroscopic Rings,
+ *    and 5 sparkling 80-facet Geodesic Crystal Satellite Orbs sharing 1 GPU BufferGeometry.
  */
 export const MorphingLiquidCore: React.FC<MorphingLiquidCoreProps> = ({ highQuality }) => {
   const { scene } = useGLTF(LIQUID_CORE_GLB_PATH);
@@ -39,7 +40,6 @@ export const MorphingLiquidCore: React.FC<MorphingLiquidCoreProps> = ({ highQual
   const ringARef = useRef<THREE.Mesh>(null);
   const ringBRef = useRef<THREE.Mesh>(null);
   const satellitesRef = useRef<THREE.Group>(null);
-  const transmissionRef = useRef<THREE.MeshPhysicalMaterial>(null);
 
   const { viewport } = useThree();
   const isMobile = viewport.width < 4.5;
@@ -47,11 +47,6 @@ export const MorphingLiquidCore: React.FC<MorphingLiquidCoreProps> = ({ highQual
   const satelliteAngles = useMemo(
     () => Array.from({ length: 5 }, (_, i) => (i / 5) * Math.PI * 2),
     []
-  );
-
-  const normalScaleVec = useMemo(
-    () => new THREE.Vector2(highQuality ? 0.65 : 0.45, highQuality ? 0.65 : 0.45),
-    [highQuality]
   );
 
   const assets = useMemo<ExtractedCoreAssets>(() => {
@@ -83,13 +78,44 @@ export const MorphingLiquidCore: React.FC<MorphingLiquidCoreProps> = ({ highQual
         out.ringAGeo = mesh.geometry;
       } else if (name === 'GyroRingBeta') {
         out.ringBGeo = mesh.geometry;
-      } else if (name === 'SatellitePrism') {
+      } else if (name === 'SatelliteOrb' || name === 'SatellitePrism') {
         out.satGeo = mesh.geometry;
       }
     });
 
     return out;
   }, [scene]);
+
+  const prismMaterial = useMemo(
+    () =>
+      createLiquidPrismMaterial({
+        ior: 1.52,
+        thickness: 0.9,
+        roughness: 0.025,
+        chromaticAberration: 0.26,
+        distortion: 0.3,
+        internalReflection: 0.58,
+        prismRim: 0.36,
+        attenuationDistance: 2.6,
+        attenuationColor: '#e0f2fe',
+        envMapIntensity: 1.55,
+        normalMap: assets.normalMap,
+        thicknessMap: assets.thicknessMap,
+        normalScale: 0.52,
+      }),
+    [assets.normalMap, assets.thicknessMap]
+  );
+
+  useEffect(() => {
+    const ns = highQuality ? 0.52 : 0.36;
+    prismMaterial.normalScale.set(ns, ns);
+  }, [highQuality, prismMaterial]);
+
+  useEffect(() => {
+    return () => {
+      prismMaterial.dispose();
+    };
+  }, [prismMaterial]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -180,7 +206,7 @@ export const MorphingLiquidCore: React.FC<MorphingLiquidCoreProps> = ({ highQual
       );
     }
 
-    // Distributed Orchestrator Satellite Nodes (skip GPU submission when tucked away!)
+    // 5 Geodesic Crystal Satellite Orbs (skip GPU draw when hidden on Hero)
     if (satellitesRef.current) {
       const orbitSpeed = motionState.aumovioPulseActive ? 2.6 : 0.48;
       satellitesRef.current.rotation.z = t * orbitSpeed;
@@ -204,24 +230,23 @@ export const MorphingLiquidCore: React.FC<MorphingLiquidCoreProps> = ({ highQual
             Math.sin(angle) * radius,
             Math.sin(t * 1.6 + idx) * 0.22 * satelliteSpread
           );
-          child.rotation.y = t * 1.1 + idx;
-          child.rotation.x = t * 0.7;
+          child.rotation.y = t * 0.9 + idx;
+          child.rotation.x = t * 0.55;
         }
       }
     }
 
-    // Dynamic physical RGB chromatic dispersion boost on cursor movement / simulation pulse
-    if (transmissionRef.current) {
-      const targetDispersion =
-        0.82 +
-        motionState.pointerSpeed * 0.9 +
-        (motionState.aumovioPulseActive ? 0.65 : 0);
-      transmissionRef.current.dispersion = THREE.MathUtils.lerp(
-        transmissionRef.current.dispersion,
-        targetDispersion,
-        dt * 6
-      );
-    }
+    // Dynamic rainbow chromatic aberration & liquid wave animation
+    prismMaterial.prismUniforms.uTime.value = t;
+    const targetCa =
+      0.25 +
+      motionState.pointerSpeed * 0.38 +
+      (motionState.aumovioPulseActive ? 0.28 : 0);
+    prismMaterial.prismUniforms.uChromaticAberration.value = THREE.MathUtils.lerp(
+      prismMaterial.prismUniforms.uChromaticAberration.value,
+      targetCa,
+      dt * 6
+    );
   });
 
   if (!assets.knotGeo || !assets.atomGeo || !assets.ringAGeo || !assets.ringBGeo || !assets.satGeo) {
@@ -231,85 +256,62 @@ export const MorphingLiquidCore: React.FC<MorphingLiquidCoreProps> = ({ highQual
   return (
     <group ref={rootRef} position={[1.78, 0.14, 0]}>
       <Float speed={1.8} rotationIntensity={0.22} floatIntensity={0.35}>
-        {/* Precision-Beveled Inner Quantum Atom Seed (refracted through outer Liquid Glass) */}
+        {/* Luminous 32-Facet Beveled Inner Quantum Atom Seed (refracted through Liquid Glass) */}
         <mesh ref={innerGemRef} geometry={assets.atomGeo}>
-          <meshPhysicalMaterial
-            color="#bae6fd"
-            emissive="#38bdf8"
-            emissiveIntensity={0.58}
-            roughness={0.07}
-            metalness={0.92}
-            clearcoat={1}
-            clearcoatRoughness={0.03}
-            envMapIntensity={2.1}
-          />
-        </mesh>
-
-        {/* Sculpted Liquid Glass Torus-Knot (Blender Low-Poly + Cycles Normal & Thickness Maps) */}
-        <mesh ref={knotRef} geometry={assets.knotGeo}>
-          <meshPhysicalMaterial
-            ref={transmissionRef}
-            transmission={1}
-            thickness={0.95}
-            thicknessMap={assets.thicknessMap}
-            normalMap={assets.normalMap}
-            normalScale={normalScaleVec}
-            ior={1.52}
-            dispersion={0.82}
-            iridescence={0.24}
-            iridescenceIOR={1.55}
-            iridescenceThicknessRange={[180, 480]}
-            clearcoat={1}
-            clearcoatRoughness={0.02}
-            roughness={0.018}
-            metalness={0}
-            attenuationDistance={3.4}
-            attenuationColor="#bae6fd"
-            color="#ffffff"
-            envMapIntensity={1.65}
-          />
-        </mesh>
-
-        {/* Machined Diamond-Bezel Gyroscopic Ring Alpha */}
-        <mesh ref={ringARef} geometry={assets.ringAGeo}>
           <meshPhysicalMaterial
             color="#e0f2fe"
             emissive="#38bdf8"
-            emissiveIntensity={0.22}
-            metalness={0.98}
-            roughness={0.055}
+            emissiveIntensity={1.55}
+            roughness={0.1}
+            metalness={0.82}
             clearcoat={1}
-            clearcoatRoughness={0.03}
-            envMapIntensity={2.25}
+            clearcoatRoughness={0.04}
+            envMapIntensity={2.0}
           />
         </mesh>
 
-        {/* Machined Diamond-Bezel Gyroscopic Ring Beta */}
+        {/* Sculpted Liquid Glass Torus-Knot (Single-Pass LiquidPrismMaterial + Cycles Maps) */}
+        <mesh ref={knotRef} geometry={assets.knotGeo} material={prismMaterial} />
+
+        {/* Luminous 128-Segment Diamond-Bezel Gyroscopic Ring Alpha */}
+        <mesh ref={ringARef} geometry={assets.ringAGeo}>
+          <meshPhysicalMaterial
+            color="#bae6fd"
+            emissive="#38bdf8"
+            emissiveIntensity={0.78}
+            metalness={0.92}
+            roughness={0.07}
+            clearcoat={1}
+            clearcoatRoughness={0.04}
+            envMapIntensity={2.2}
+          />
+        </mesh>
+
+        {/* Luminous 128-Segment Diamond-Bezel Gyroscopic Ring Beta */}
         <mesh ref={ringBRef} geometry={assets.ringBGeo}>
           <meshPhysicalMaterial
-            color="#ede9fe"
+            color="#ddd6fe"
             emissive="#818cf8"
-            emissiveIntensity={0.2}
-            metalness={0.98}
-            roughness={0.065}
+            emissiveIntensity={0.72}
+            metalness={0.92}
+            roughness={0.08}
             clearcoat={1}
-            clearcoatRoughness={0.035}
-            envMapIntensity={2.25}
+            clearcoatRoughness={0.04}
+            envMapIntensity={2.2}
           />
         </mesh>
 
-        {/* 5 Precision-Cut Orbital Satellite Prisms sharing 1 Blender BufferGeometry */}
+        {/* 5 Sparkling 80-Facet Geodesic Crystal Satellite Orbs sharing 1 Blender BufferGeometry */}
         <group ref={satellitesRef}>
           {NODE_COLORS.map((hex) => (
             <mesh key={hex} geometry={assets.satGeo!} scale={0.001} visible={false}>
-              <meshPhysicalMaterial
+              <meshStandardMaterial
                 color="#ffffff"
                 emissive={hex}
                 emissiveIntensity={2.05}
-                roughness={0.08}
-                metalness={0.58}
-                clearcoat={1}
-                clearcoatRoughness={0.04}
+                roughness={0.1}
+                metalness={0.55}
+                flatShading
               />
             </mesh>
           ))}

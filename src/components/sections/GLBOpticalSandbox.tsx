@@ -10,6 +10,7 @@ import {
 import * as THREE from 'three';
 import { Box, RotateCcw, Upload } from 'lucide-react';
 import { LiquidGlassCard } from '../ui/LiquidGlassCard';
+import { createLiquidPrismMaterial } from '../../lib/createLiquidPrismMaterial';
 import type { PortfolioContent } from '../../data/portfolioData';
 
 export const DEFAULT_GLB_PATH = '/models/aumovio-prism.glb';
@@ -17,7 +18,7 @@ export const DEFAULT_GLB_PATH = '/models/aumovio-prism.glb';
 const SandboxTransmissionConfig: React.FC = () => {
   const { gl } = useThree();
   useEffect(() => {
-    gl.transmissionResolutionScale = 0.5;
+    gl.transmissionResolutionScale = 0.55;
   }, [gl]);
   return null;
 };
@@ -59,8 +60,8 @@ const RefractiveGLBModel: React.FC<RefractiveGLBModelProps> = ({
     scene.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
         const m = obj as THREE.Mesh;
-        // Hide SatellitePrism template node inside default sculpture inspector
-        if (isDefaultModel && m.name === 'SatellitePrism') return;
+        // Hide SatelliteOrb template node inside default sculpture inspector
+        if (isDefaultModel && (m.name === 'SatelliteOrb' || m.name === 'SatellitePrism')) return;
 
         const pos = new THREE.Vector3();
         const quat = new THREE.Quaternion();
@@ -89,36 +90,37 @@ const RefractiveGLBModel: React.FC<RefractiveGLBModelProps> = ({
     return list;
   }, [scene, isDefaultModel]);
 
-  // Two lightweight shared native Three.js r174 materials (1 with baked maps for knot, 1 clean glass for beveled parts)
-  // Mutated in-place when presets change -> ZERO shader recompilation, single shared transmission pass!
+  // Shared single-pass LiquidPrismMaterials (mutated in-place on preset changes -> 0 shader recompiles)
   const materials = useMemo(() => {
     const mappedPart = extractedMeshes.find((m) => m.normalMap || m.thicknessMap);
-    const sharedGlass = new THREE.MeshPhysicalMaterial({
-      transmission: 1,
-      thickness: 0.85,
+    const sharedGlass = createLiquidPrismMaterial({
       ior: 1.52,
-      dispersion: 0.48,
-      iridescence: 0.55,
-      iridescenceIOR: 1.4,
-      iridescenceThicknessRange: [140, 460],
-      clearcoat: 1,
-      clearcoatRoughness: 0.03,
-      roughness: 0.03,
-      metalness: 0,
-      color: new THREE.Color('#ffffff'),
-      attenuationColor: new THREE.Color('#e0f2fe'),
-      attenuationDistance: 2.4,
-      envMapIntensity: 1.35,
+      thickness: 0.9,
+      roughness: 0.025,
+      chromaticAberration: 0.24,
+      distortion: 0.25,
+      internalReflection: 0.45,
+      prismRim: 0.28,
+      attenuationDistance: 2.8,
+      attenuationColor: '#ffffff',
+      envMapIntensity: 1.45,
     });
 
-    const mappedGlass = sharedGlass.clone();
-    if (mappedPart?.normalMap) {
-      mappedGlass.normalMap = mappedPart.normalMap;
-      mappedGlass.normalScale = new THREE.Vector2(0.7, 0.7);
-    }
-    if (mappedPart?.thicknessMap) {
-      mappedGlass.thicknessMap = mappedPart.thicknessMap;
-    }
+    const mappedGlass = createLiquidPrismMaterial({
+      ior: 1.52,
+      thickness: 0.95,
+      roughness: 0.025,
+      chromaticAberration: 0.24,
+      distortion: 0.25,
+      internalReflection: 0.48,
+      prismRim: 0.3,
+      attenuationDistance: 2.8,
+      attenuationColor: '#ffffff',
+      envMapIntensity: 1.45,
+      normalMap: mappedPart?.normalMap ?? null,
+      thicknessMap: mappedPart?.thicknessMap ?? null,
+      normalScale: 0.55,
+    });
 
     return { sharedGlass, mappedGlass };
   }, [extractedMeshes]);
@@ -132,15 +134,13 @@ const RefractiveGLBModel: React.FC<RefractiveGLBModelProps> = ({
 
   // Update optical parameters smoothly in-place without recreating materials
   useEffect(() => {
-    const dispVal = dispersion * 2.2;
-    const iridVal = Math.min(1, 0.42 + distortion * 0.72);
-    const normVal = 0.35 + distortion * 1.15;
+    const normVal = 0.3 + distortion * 0.9;
 
     for (const mat of [materials.sharedGlass, materials.mappedGlass]) {
       mat.ior = ior;
-      mat.dispersion = dispVal;
-      mat.iridescence = iridVal;
-      mat.thickness = 0.72 + distortion * 0.48;
+      mat.thickness = 0.8 + distortion * 0.45;
+      mat.prismUniforms.uChromaticAberration.value = dispersion;
+      mat.prismUniforms.uDistortion.value = distortion;
       if (mat.normalMap) {
         mat.normalScale.set(normVal, normVal);
       }
@@ -148,8 +148,11 @@ const RefractiveGLBModel: React.FC<RefractiveGLBModelProps> = ({
     invalidate();
   }, [ior, dispersion, distortion, materials, invalidate]);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     if (!isInView) return;
+    const t = state.clock.elapsedTime;
+    materials.sharedGlass.prismUniforms.uTime.value = t;
+    materials.mappedGlass.prismUniforms.uTime.value = t;
     if (groupRef.current) {
       groupRef.current.rotation.y += Math.min(delta, 0.05) * 0.42;
     }
@@ -380,7 +383,7 @@ export const GLBOpticalSandbox: React.FC<GLBOpticalSandboxProps> = ({ content })
               </mesh>
 
               <Suspense fallback={null}>
-                <Environment files="/env/liquid-studio.hdr" environmentIntensity={1.2} />
+                <Environment files="/env/liquid-studio.hdr" environmentIntensity={1.45} />
                 <RefractiveGLBModel
                   url={modelUrl}
                   isDefaultModel={customFileName === null}

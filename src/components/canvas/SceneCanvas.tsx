@@ -8,15 +8,16 @@ const TransmissionScaleController: React.FC<{ highQuality: boolean }> = ({ highQ
   const { gl } = useThree();
 
   useEffect(() => {
-    gl.transmissionResolutionScale = highQuality ? 0.5 : 0.35;
+    gl.transmissionResolutionScale = highQuality ? 0.55 : 0.35;
   }, [gl, highQuality]);
 
   return null;
 };
 
 /**
- * Persistent Full-Viewport WebGL Stage powered by Blender Cycles Pre-Baked Studio HDRI,
- * Native Three.js r174 Single-Pass Dispersion Transmission, and Adaptive GPU Scaling.
+ * Persistent Full-Viewport WebGL Stage powered by Blender Cycles Crisp 4-Spectrum Studio HDRI,
+ * Single-Pass LiquidPrismMaterial (wide prismatic RGB refraction + simulated double-wall reflections),
+ * and Adaptive GPU Scaling.
  */
 export const SceneCanvas: React.FC = () => {
   const [highQuality, setHighQuality] = useState(true);
@@ -42,14 +43,14 @@ export const SceneCanvas: React.FC = () => {
           onIncline={() => setHighQuality(true)}
         />
 
-        <ambientLight intensity={0.2} />
-        <directionalLight position={[6, 8, 5]} intensity={1.9} color="#f8fafc" />
+        <ambientLight intensity={0.45} />
+        <directionalLight position={[6, 8, 5]} intensity={2.0} color="#f8fafc" />
         <pointLight position={[-5, -3, 3]} intensity={1.65} color="#38bdf8" />
-        <pointLight position={[4, -4, 2]} intensity={1.35} color="#a855f7" />
+        <pointLight position={[4, -4, 2]} intensity={1.45} color="#a855f7" />
 
         <Suspense fallback={null}>
-          {/* Pre-Baked Blender Cycles 4-Spectrum Studio HDRI (Zero CDN Latency, Zero Runtime CubeCam) */}
-          <Environment files="/env/liquid-studio.hdr" environmentIntensity={1.25} />
+          {/* Pre-Baked Blender Cycles Crisp 4-Spectrum Studio HDRI (Zero CDN Latency, Zero Runtime CubeCam) */}
+          <Environment files="/env/liquid-studio.hdr" environmentIntensity={1.45} />
           <ReactiveShaderBackdrop />
           <MorphingLiquidCore highQuality={highQuality} />
         </Suspense>
