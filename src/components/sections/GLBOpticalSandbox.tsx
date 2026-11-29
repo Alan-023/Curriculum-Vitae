@@ -18,7 +18,7 @@ export const DEFAULT_GLB_PATH = '/models/aumovio-prism.glb';
 const SandboxTransmissionConfig: React.FC = () => {
   const { gl } = useThree();
   useEffect(() => {
-    gl.transmissionResolutionScale = 0.55;
+    gl.transmissionResolutionScale = 0.75;
   }, [gl]);
   return null;
 };
@@ -95,31 +95,29 @@ const RefractiveGLBModel: React.FC<RefractiveGLBModelProps> = ({
     const mappedPart = extractedMeshes.find((m) => m.normalMap || m.thicknessMap);
     const sharedGlass = createLiquidPrismMaterial({
       ior: 1.52,
-      thickness: 0.9,
-      roughness: 0.025,
+      thickness: 0.78,
+      roughness: 0.015,
       chromaticAberration: 0.24,
-      distortion: 0.25,
-      internalReflection: 0.45,
-      prismRim: 0.28,
-      attenuationDistance: 2.8,
+      distortion: 0.26,
+      internalReflection: 0.34,
+      attenuationDistance: 2.6,
       attenuationColor: '#ffffff',
-      envMapIntensity: 1.45,
+      envMapIntensity: 1.05,
     });
 
     const mappedGlass = createLiquidPrismMaterial({
       ior: 1.52,
-      thickness: 0.95,
-      roughness: 0.025,
+      thickness: 0.82,
+      roughness: 0.015,
       chromaticAberration: 0.24,
-      distortion: 0.25,
-      internalReflection: 0.48,
-      prismRim: 0.3,
-      attenuationDistance: 2.8,
+      distortion: 0.26,
+      internalReflection: 0.36,
+      attenuationDistance: 2.6,
       attenuationColor: '#ffffff',
-      envMapIntensity: 1.45,
+      envMapIntensity: 1.05,
       normalMap: mappedPart?.normalMap ?? null,
       thicknessMap: mappedPart?.thicknessMap ?? null,
-      normalScale: 0.55,
+      normalScale: 0.12,
     });
 
     return { sharedGlass, mappedGlass };
@@ -134,7 +132,7 @@ const RefractiveGLBModel: React.FC<RefractiveGLBModelProps> = ({
 
   // Update optical parameters smoothly in-place without recreating materials
   useEffect(() => {
-    const normVal = 0.3 + distortion * 0.9;
+    const normVal = 0.06 + distortion * 0.22;
 
     for (const mat of [materials.sharedGlass, materials.mappedGlass]) {
       mat.ior = ior;
@@ -361,8 +359,8 @@ export const GLBOpticalSandbox: React.FC<GLBOpticalSandboxProps> = ({ content })
             >
               <color attach="background" args={['#04060d']} />
               <SandboxTransmissionConfig />
-              <ambientLight intensity={0.6} />
-              <directionalLight position={[5, 6, 5]} intensity={2} />
+              <ambientLight intensity={0.55} />
+              <directionalLight position={[5, 6, 5]} intensity={1.85} />
 
               {/* Colorful Backlit Chromatic Backdrop so GLB Refraction Pops Vividly */}
               <mesh position={[0, 0, -2.6]}>
@@ -383,7 +381,7 @@ export const GLBOpticalSandbox: React.FC<GLBOpticalSandboxProps> = ({ content })
               </mesh>
 
               <Suspense fallback={null}>
-                <Environment files="/env/liquid-studio.hdr" environmentIntensity={1.45} />
+                <Environment files="/env/liquid-studio.hdr" environmentIntensity={1.0} />
                 <RefractiveGLBModel
                   url={modelUrl}
                   isDefaultModel={customFileName === null}

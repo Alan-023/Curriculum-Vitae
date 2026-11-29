@@ -146,7 +146,6 @@ export const ReactiveShaderBackdrop: React.FC = () => {
     <mesh
       position={[0, 0, -4.5]}
       scale={[viewport.width * scaleFactor, viewport.height * scaleFactor, 1]}
-      renderOrder={-10}
     >
       <planeGeometry args={[1, 1]} />
       <shaderMaterial
@@ -155,7 +154,6 @@ export const ReactiveShaderBackdrop: React.FC = () => {
         fragmentShader={fragmentShader}
         uniforms={uniforms}
         depthWrite={false}
-        depthTest={false}
       />
     </mesh>
   );
