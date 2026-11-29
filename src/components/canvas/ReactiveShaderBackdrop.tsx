@@ -17,15 +17,15 @@ const fragmentShader = /* glsl */ `
   uniform float uVelocity;
   uniform float uScroll;
   uniform vec2 uResolution;
+  uniform vec3 uChapterTint;
   varying vec2 vUv;
 
   // Smooth trigonometric fluid flow field
   float waveField(vec2 p, float t) {
-    float v = 0.0;
-    v += sin((p.x * 2.1 + t * 0.35) + cos(p.y * 1.9 - t * 0.28));
+    float v = sin((p.x * 2.1 + t * 0.35) + cos(p.y * 1.9 - t * 0.28));
     v += 0.55 * sin((p.y * 3.4 - t * 0.42) + sin(p.x * 2.7 + t * 0.31));
     v += 0.32 * cos((p.x - p.y) * 4.2 + t * 0.5);
-    return v / 1.87;
+    return v * 0.53475935;
   }
 
   void main() {
@@ -34,11 +34,13 @@ const fragmentShader = /* glsl */ `
     vec2 p = (uv - 0.5) * vec2(aspect, 1.0) * 2.0;
 
     vec2 mouse = uPointer * vec2(aspect, 1.0);
-    float distToMouse = length(p - mouse);
+    vec2 diff = p - mouse;
+    float distToMouse = length(diff);
 
     // Cursor fluid ripple displacement
     float ripple = exp(-distToMouse * 2.1) * (0.24 + uVelocity * 0.45);
-    vec2 warped = p + normalize(p - mouse + 0.0001) * ripple * sin(distToMouse * 7.0 - uTime * 3.2) * 0.18;
+    vec2 dir = diff / max(distToMouse, 0.0001);
+    vec2 warped = p + dir * ripple * sin(distToMouse * 7.0 - uTime * 3.2) * 0.18;
 
     // Scroll shifts harmonic phase smoothly across chapters
     float phase = uScroll * 3.6;
@@ -48,21 +50,16 @@ const fragmentShader = /* glsl */ `
     // Base deep obsidian space
     vec3 col = vec3(0.012, 0.016, 0.030);
 
-    // Luminous caustic ribbons (gives MeshTransmissionMaterial vivid light to refract!)
+    // Luminous caustic ribbons (identical spectrum, faster algebraic power curve)
     float ribbonA = smoothstep(0.18, 0.88, f1 * 0.5 + 0.5);
     float ribbonB = smoothstep(0.28, 0.92, f2 * 0.5 + 0.5);
-    float causticLine = pow(max(0.0, 1.0 - abs(f1 - f2) * 2.6), 4.5);
+    float cd = max(0.0, 1.0 - abs(f1 - f2) * 2.6);
+    float cd2 = cd * cd;
+    float causticLine = cd2 * cd2 * sqrt(cd);
 
-    vec3 cyanOptical = vec3(0.08, 0.52, 0.82);
     vec3 indigoDeep = vec3(0.22, 0.18, 0.62);
-    vec3 warmPrism = vec3(0.82, 0.42, 0.18);
-    vec3 emeraldPulse = vec3(0.08, 0.62, 0.48);
 
-    // Blend chapter mood subtly with scroll
-    vec3 chapterTint = mix(cyanOptical, emeraldPulse, smoothstep(0.18, 0.45, uScroll));
-    chapterTint = mix(chapterTint, warmPrism, smoothstep(0.50, 0.78, uScroll) * 0.55);
-
-    col += chapterTint * ribbonA * 0.22;
+    col += uChapterTint * ribbonA * 0.22;
     col += indigoDeep * ribbonB * 0.24;
     col += mix(vec3(0.55, 0.85, 1.0), vec3(1.0, 0.72, 0.86), uv.x) * causticLine * 0.32;
 
@@ -79,6 +76,11 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
+const CYAN_OPTICAL = new THREE.Color(0.08, 0.52, 0.82);
+const EMERALD_PULSE = new THREE.Color(0.08, 0.62, 0.48);
+const WARM_PRISM = new THREE.Color(0.82, 0.42, 0.18);
+const TEMP_TINT = new THREE.Color();
+
 export const ReactiveShaderBackdrop: React.FC = () => {
   const matRef = useRef<THREE.ShaderMaterial>(null);
   const { viewport, size } = useThree();
@@ -93,6 +95,7 @@ export const ReactiveShaderBackdrop: React.FC = () => {
       uVelocity: { value: 0 },
       uScroll: { value: 0 },
       uResolution: { value: new THREE.Vector2(1920, 1080) },
+      uChapterTint: { value: CYAN_OPTICAL.clone() },
     }),
     []
   );
@@ -126,16 +129,25 @@ export const ReactiveShaderBackdrop: React.FC = () => {
       dt * 7.0
     );
 
+    const sc = smoothScroll.current;
+    const t1 = THREE.MathUtils.smoothstep(sc, 0.18, 0.45);
+    const t2 = THREE.MathUtils.smoothstep(sc, 0.5, 0.78) * 0.55;
+    TEMP_TINT.copy(CYAN_OPTICAL).lerp(EMERALD_PULSE, t1).lerp(WARM_PRISM, t2);
+    mat.uniforms.uChapterTint.value.copy(TEMP_TINT);
+
     mat.uniforms.uPointer.value.copy(smoothPointer.current);
-    mat.uniforms.uScroll.value = smoothScroll.current;
+    mat.uniforms.uScroll.value = sc;
     mat.uniforms.uVelocity.value = smoothVel.current;
   });
 
-  // Position plane at z = -4.5 and scale to fill camera frustum at that depth
   const scaleFactor = 2.15;
 
   return (
-    <mesh position={[0, 0, -4.5]} scale={[viewport.width * scaleFactor, viewport.height * scaleFactor, 1]}>
+    <mesh
+      position={[0, 0, -4.5]}
+      scale={[viewport.width * scaleFactor, viewport.height * scaleFactor, 1]}
+      renderOrder={-10}
+    >
       <planeGeometry args={[1, 1]} />
       <shaderMaterial
         ref={matRef}
@@ -143,6 +155,7 @@ export const ReactiveShaderBackdrop: React.FC = () => {
         fragmentShader={fragmentShader}
         uniforms={uniforms}
         depthWrite={false}
+        depthTest={false}
       />
     </mesh>
   );

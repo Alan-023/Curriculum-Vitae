@@ -1,11 +1,9 @@
-import React, { Suspense, useState, useMemo, useEffect } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import React, { Suspense, useState, useMemo, useEffect, useRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import {
   Bounds,
   Center,
   Environment,
-  Lightformer,
-  MeshTransmissionMaterial,
   OrbitControls,
   useGLTF,
 } from '@react-three/drei';
@@ -16,8 +14,18 @@ import type { PortfolioContent } from '../../data/portfolioData';
 
 export const DEFAULT_GLB_PATH = '/models/aumovio-prism.glb';
 
+const SandboxTransmissionConfig: React.FC = () => {
+  const { gl } = useThree();
+  useEffect(() => {
+    gl.transmissionResolutionScale = 0.5;
+  }, [gl]);
+  return null;
+};
+
 interface RefractiveGLBModelProps {
   url: string;
+  isDefaultModel: boolean;
+  isInView: boolean;
   ior: number;
   dispersion: number;
   distortion: number;
@@ -25,14 +33,17 @@ interface RefractiveGLBModelProps {
 
 const RefractiveGLBModel: React.FC<RefractiveGLBModelProps> = ({
   url,
+  isDefaultModel,
+  isInView,
   ior,
   dispersion,
   distortion,
 }) => {
   const { scene } = useGLTF(url);
-  const groupRef = React.useRef<THREE.Group>(null);
+  const groupRef = useRef<THREE.Group>(null);
+  const { invalidate } = useThree();
 
-  // Extract all mesh geometries from the loaded .glb so every single mesh gets physical Liquid Glass!
+  // Extract meshes + any Cycles-baked optical maps from loaded .glb
   const extractedMeshes = useMemo(() => {
     const list: {
       geometry: THREE.BufferGeometry;
@@ -40,29 +51,105 @@ const RefractiveGLBModel: React.FC<RefractiveGLBModelProps> = ({
       quaternion: THREE.Quaternion;
       scale: THREE.Vector3;
       name: string;
+      normalMap: THREE.Texture | null;
+      thicknessMap: THREE.Texture | null;
     }[] = [];
 
     scene.updateMatrixWorld(true);
     scene.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
         const m = obj as THREE.Mesh;
+        // Hide SatellitePrism template node inside default sculpture inspector
+        if (isDefaultModel && m.name === 'SatellitePrism') return;
+
         const pos = new THREE.Vector3();
         const quat = new THREE.Quaternion();
         const scl = new THREE.Vector3();
         m.matrixWorld.decompose(pos, quat, scl);
+
+        // Give the two gyroscopic rings their iconic 3D spatial tilt inside the inspector
+        if (isDefaultModel && m.name === 'GyroRingAlpha') {
+          quat.setFromEuler(new THREE.Euler(0.72, 0.28, 0));
+        } else if (isDefaultModel && m.name === 'GyroRingBeta') {
+          quat.setFromEuler(new THREE.Euler(-0.68, 0, 0.32));
+        }
+
+        const srcMat = m.material as THREE.MeshPhysicalMaterial | undefined;
         list.push({
           geometry: m.geometry,
           position: pos,
           quaternion: quat,
           scale: scl,
           name: m.name || 'glb-part',
+          normalMap: srcMat?.normalMap ?? null,
+          thicknessMap: srcMat?.thicknessMap ?? null,
         });
       }
     });
     return list;
-  }, [scene]);
+  }, [scene, isDefaultModel]);
+
+  // Two lightweight shared native Three.js r174 materials (1 with baked maps for knot, 1 clean glass for beveled parts)
+  // Mutated in-place when presets change -> ZERO shader recompilation, single shared transmission pass!
+  const materials = useMemo(() => {
+    const mappedPart = extractedMeshes.find((m) => m.normalMap || m.thicknessMap);
+    const sharedGlass = new THREE.MeshPhysicalMaterial({
+      transmission: 1,
+      thickness: 0.85,
+      ior: 1.52,
+      dispersion: 0.48,
+      iridescence: 0.55,
+      iridescenceIOR: 1.4,
+      iridescenceThicknessRange: [140, 460],
+      clearcoat: 1,
+      clearcoatRoughness: 0.03,
+      roughness: 0.03,
+      metalness: 0,
+      color: new THREE.Color('#ffffff'),
+      attenuationColor: new THREE.Color('#e0f2fe'),
+      attenuationDistance: 2.4,
+      envMapIntensity: 1.35,
+    });
+
+    const mappedGlass = sharedGlass.clone();
+    if (mappedPart?.normalMap) {
+      mappedGlass.normalMap = mappedPart.normalMap;
+      mappedGlass.normalScale = new THREE.Vector2(0.7, 0.7);
+    }
+    if (mappedPart?.thicknessMap) {
+      mappedGlass.thicknessMap = mappedPart.thicknessMap;
+    }
+
+    return { sharedGlass, mappedGlass };
+  }, [extractedMeshes]);
+
+  useEffect(() => {
+    return () => {
+      materials.sharedGlass.dispose();
+      materials.mappedGlass.dispose();
+    };
+  }, [materials]);
+
+  // Update optical parameters smoothly in-place without recreating materials
+  useEffect(() => {
+    const dispVal = dispersion * 2.2;
+    const iridVal = Math.min(1, 0.42 + distortion * 0.72);
+    const normVal = 0.35 + distortion * 1.15;
+
+    for (const mat of [materials.sharedGlass, materials.mappedGlass]) {
+      mat.ior = ior;
+      mat.dispersion = dispVal;
+      mat.iridescence = iridVal;
+      mat.thickness = 0.72 + distortion * 0.48;
+      if (mat.normalMap) {
+        mat.normalScale.set(normVal, normVal);
+      }
+    }
+    invalidate();
+  }, [ior, dispersion, distortion, materials, invalidate]);
 
   useFrame((_, delta) => {
+    if (!isInView) return;
     if (groupRef.current) {
       groupRef.current.rotation.y += Math.min(delta, 0.05) * 0.42;
     }
@@ -79,24 +166,12 @@ const RefractiveGLBModel: React.FC<RefractiveGLBModelProps> = ({
               position={item.position}
               quaternion={item.quaternion}
               scale={item.scale}
-            >
-              <MeshTransmissionMaterial
-                backside
-                backsideThickness={0.35}
-                samples={8}
-                resolution={512}
-                transmission={1}
-                roughness={0.03}
-                thickness={0.85}
-                ior={ior}
-                chromaticAberration={dispersion}
-                anisotropy={0.35}
-                distortion={distortion}
-                distortionScale={0.3}
-                temporalDistortion={0.22}
-                color="#ffffff"
-              />
-            </mesh>
+              material={
+                item.normalMap || item.thicknessMap
+                  ? materials.mappedGlass
+                  : materials.sharedGlass
+              }
+            />
           ))}
         </group>
       </Center>
@@ -115,8 +190,25 @@ export const GLBOpticalSandbox: React.FC<GLBOpticalSandboxProps> = ({ content })
   const [customFileName, setCustomFileName] = useState<string | null>(null);
   const [activePresetIdx, setActivePresetIdx] = useState<number>(0);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
+  const [isInView, setIsInView] = useState(false);
+  const viewportRef = useRef<HTMLDivElement>(null);
 
   const preset = content.presets[activePresetIdx] ?? content.presets[0];
+
+  // Pause second WebGL canvas completely when scrolled away (0% GPU/CPU usage offscreen)
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(entry.isIntersecting);
+      },
+      { rootMargin: '220px 0px', threshold: 0.01 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -239,6 +331,7 @@ export const GLBOpticalSandbox: React.FC<GLBOpticalSandboxProps> = ({ content })
 
           {/* Right Interactive 3D WebGL GLB Viewport */}
           <div
+            ref={viewportRef}
             onDragOver={(e) => {
               e.preventDefault();
               setIsDraggingOver(true);
@@ -252,56 +345,46 @@ export const GLBOpticalSandbox: React.FC<GLBOpticalSandboxProps> = ({ content })
             }`}
           >
             <Canvas
-              dpr={[1, 1.75]}
+              frameloop={isInView ? 'always' : 'demand'}
+              dpr={[1, 1.5]}
               camera={{ position: [0, 0, 4.2], fov: 42 }}
+              gl={{
+                antialias: true,
+                alpha: false,
+                stencil: false,
+                powerPreference: 'high-performance',
+              }}
               className="h-full w-full cursor-grab active:cursor-grabbing"
             >
               <color attach="background" args={['#04060d']} />
+              <SandboxTransmissionConfig />
               <ambientLight intensity={0.6} />
               <directionalLight position={[5, 6, 5]} intensity={2} />
 
-              {/* Colorful Backlit Chromatic Grid Plane so GLB Refraction Pops Vividly */}
+              {/* Colorful Backlit Chromatic Backdrop so GLB Refraction Pops Vividly */}
               <mesh position={[0, 0, -2.6]}>
                 <planeGeometry args={[9, 6]} />
                 <meshBasicMaterial color="#0b132b" />
               </mesh>
               <mesh position={[-1.2, 0.6, -2.2]}>
-                <sphereGeometry args={[0.85, 32, 32]} />
+                <sphereGeometry args={[0.85, 20, 16]} />
                 <meshBasicMaterial color="#38bdf8" />
               </mesh>
               <mesh position={[1.25, -0.55, -2.2]}>
-                <sphereGeometry args={[0.85, 32, 32]} />
+                <sphereGeometry args={[0.85, 20, 16]} />
                 <meshBasicMaterial color="#c084fc" />
               </mesh>
               <mesh position={[0.1, -0.9, -2.3]}>
-                <sphereGeometry args={[0.65, 32, 32]} />
+                <sphereGeometry args={[0.65, 20, 16]} />
                 <meshBasicMaterial color="#fb923c" />
               </mesh>
 
-              <Environment resolution={256} frames={1}>
-                <Lightformer
-                  intensity={4}
-                  position={[0, 4, -4]}
-                  scale={[10, 2, 1]}
-                  color="#ffffff"
-                />
-                <Lightformer
-                  intensity={3}
-                  position={[-5, 0, 2]}
-                  scale={[8, 2, 1]}
-                  color="#38bdf8"
-                />
-                <Lightformer
-                  intensity={3}
-                  position={[5, 0, 2]}
-                  scale={[8, 2, 1]}
-                  color="#e879f9"
-                />
-              </Environment>
-
               <Suspense fallback={null}>
+                <Environment files="/env/liquid-studio.hdr" environmentIntensity={1.2} />
                 <RefractiveGLBModel
                   url={modelUrl}
+                  isDefaultModel={customFileName === null}
+                  isInView={isInView}
                   ior={preset.ior}
                   dispersion={preset.dispersion}
                   distortion={preset.distortion}

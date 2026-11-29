@@ -4,7 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { PORTFOLIO_DATA, type Language } from './data/portfolioData';
 import { motionState } from './store/motionState';
-import { LiquidGlassFilter } from './components/ui/LiquidGlassFilter';
 import { CustomLiquidCursor } from './components/ui/CustomLiquidCursor';
 import { OpticalPreloader } from './components/ui/OpticalPreloader';
 import { SceneCanvas } from './components/canvas/SceneCanvas';
@@ -72,11 +71,9 @@ export const App: React.FC = () => {
 
     gsap.ticker.add(onTick);
     gsap.ticker.lagSmoothing(0);
-    window.addEventListener('scroll', updateNativeProgress, { passive: true });
 
     return () => {
       gsap.ticker.remove(onTick);
-      window.removeEventListener('scroll', updateNativeProgress);
       lenis.destroy();
       lenisRef.current = null;
     };
@@ -115,9 +112,6 @@ export const App: React.FC = () => {
 
   return (
     <div className="relative min-h-screen w-full selection:bg-cyan-400/30 selection:text-white">
-      {/* Hidden SVG Refraction Filter Bank */}
-      <LiquidGlassFilter />
-
       {/* Crisp Optical Calibration Preloader */}
       <OpticalPreloader />
 

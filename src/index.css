@@ -60,8 +60,8 @@
     rgba(255, 255, 255, 0.018) 48%,
     rgba(165, 243, 252, 0.032) 100%
   );
-  backdrop-filter: blur(20px) saturate(185%) brightness(1.06) url(#liquid-glass-lens);
-  -webkit-backdrop-filter: blur(20px) saturate(185%) brightness(1.06);
+  backdrop-filter: blur(16px) saturate(185%) brightness(1.06);
+  -webkit-backdrop-filter: blur(16px) saturate(185%) brightness(1.06);
   border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
@@ -70,7 +70,6 @@
     inset 0 0 36px rgba(255, 255, 255, 0.025),
     0 24px 60px -15px rgba(0, 0, 0, 0.68);
   transform-style: preserve-3d;
-  will-change: transform;
 }
 
 /* Concentric Prismatic Rainbow Dispersion Rim (Newton Spectrum on Hover) */
@@ -137,8 +136,8 @@
     rgba(255, 255, 255, 0.085) 0%,
     rgba(255, 255, 255, 0.028) 100%
   );
-  backdrop-filter: blur(24px) saturate(200%) url(#liquid-glass-subtle);
-  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  backdrop-filter: blur(20px) saturate(195%);
+  -webkit-backdrop-filter: blur(20px) saturate(195%);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
@@ -146,9 +145,10 @@
     0 18px 44px -10px rgba(0, 0, 0, 0.72);
 }
 
-/* Subtle Film Grain Texture for Optical Depth */
+/* Lightweight Optical Micro-Grain Texture (Zero Live SVG feTurbulence Cost) */
 .optical-film-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  background-image: radial-gradient(rgba(255, 255, 255, 0.24) 0.55px, transparent 0.55px);
+  background-size: 3px 3px;
 }
 
 /* Chromatic Shimmer Headline Accent */

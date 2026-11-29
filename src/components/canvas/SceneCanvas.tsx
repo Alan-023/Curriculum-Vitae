@@ -1,12 +1,22 @@
-import React, { Suspense, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { Environment, Lightformer, PerformanceMonitor } from '@react-three/drei';
+import React, { Suspense, useEffect, useState } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
+import { Environment, PerformanceMonitor } from '@react-three/drei';
 import { ReactiveShaderBackdrop } from './ReactiveShaderBackdrop';
 import { MorphingLiquidCore } from './MorphingLiquidCore';
 
+const TransmissionScaleController: React.FC<{ highQuality: boolean }> = ({ highQuality }) => {
+  const { gl } = useThree();
+
+  useEffect(() => {
+    gl.transmissionResolutionScale = highQuality ? 0.5 : 0.35;
+  }, [gl, highQuality]);
+
+  return null;
+};
+
 /**
- * Persistent Full-Viewport WebGL Stage with Zero-External-CDN Procedural HDRI Studio
- * and Adaptive GPU Performance Scaling.
+ * Persistent Full-Viewport WebGL Stage powered by Blender Cycles Pre-Baked Studio HDRI,
+ * Native Three.js r174 Single-Pass Dispersion Transmission, and Adaptive GPU Scaling.
  */
 export const SceneCanvas: React.FC = () => {
   const [highQuality, setHighQuality] = useState(true);
@@ -14,61 +24,32 @@ export const SceneCanvas: React.FC = () => {
   return (
     <div className="pointer-events-none fixed inset-0 z-0 h-screen w-screen overflow-hidden">
       <Canvas
-        dpr={highQuality ? [1, 1.75] : [1, 1.2]}
+        dpr={highQuality ? [1, 1.5] : [1, 1]}
         camera={{ position: [0, 0, 5.2], fov: 42 }}
         gl={{
           antialias: true,
           alpha: false,
+          stencil: false,
           powerPreference: 'high-performance',
         }}
       >
         <color attach="background" args={['#030407']} />
+
+        <TransmissionScaleController highQuality={highQuality} />
 
         <PerformanceMonitor
           onDecline={() => setHighQuality(false)}
           onIncline={() => setHighQuality(true)}
         />
 
-        <ambientLight intensity={0.45} />
-        <directionalLight position={[6, 8, 5]} intensity={1.8} color="#f8fafc" />
-        <pointLight position={[-5, -3, 3]} intensity={1.4} color="#38bdf8" />
-        <pointLight position={[4, -4, 2]} intensity={1.1} color="#a855f7" />
-
-        {/* Zero-network-latency Studio HDRI Lightformers for Razor-Sharp Glass Speculars */}
-        <Environment resolution={256} frames={1}>
-          <group rotation={[-Math.PI / 4, -0.3, 0]}>
-            <Lightformer
-              intensity={4.2}
-              rotation-x={Math.PI / 2}
-              position={[0, 5, -6]}
-              scale={[12, 2.5, 1]}
-              color="#ffffff"
-            />
-            <Lightformer
-              intensity={3.0}
-              rotation-y={Math.PI / 2}
-              position={[-6, 1, -1]}
-              scale={[10, 2, 1]}
-              color="#38bdf8"
-            />
-            <Lightformer
-              intensity={2.6}
-              rotation-y={-Math.PI / 2}
-              position={[6, 2, -1]}
-              scale={[10, 2, 1]}
-              color="#c084fc"
-            />
-            <Lightformer
-              intensity={2.0}
-              rotation-x={-Math.PI / 2}
-              position={[0, -5, 2]}
-              scale={[10, 3, 1]}
-              color="#fb923c"
-            />
-          </group>
-        </Environment>
+        <ambientLight intensity={0.2} />
+        <directionalLight position={[6, 8, 5]} intensity={1.9} color="#f8fafc" />
+        <pointLight position={[-5, -3, 3]} intensity={1.65} color="#38bdf8" />
+        <pointLight position={[4, -4, 2]} intensity={1.35} color="#a855f7" />
 
         <Suspense fallback={null}>
+          {/* Pre-Baked Blender Cycles 4-Spectrum Studio HDRI (Zero CDN Latency, Zero Runtime CubeCam) */}
+          <Environment files="/env/liquid-studio.hdr" environmentIntensity={1.25} />
           <ReactiveShaderBackdrop />
           <MorphingLiquidCore highQuality={highQuality} />
         </Suspense>

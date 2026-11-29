@@ -35,6 +35,7 @@ export const ProjectMediaViewport: React.FC<ProjectMediaViewportProps> = ({
     if (!ctx) return;
 
     let rafId = 0;
+    let inView = false;
     const startTime = performance.now();
 
     const resize = () => {
@@ -189,15 +190,31 @@ export const ProjectMediaViewport: React.FC<ProjectMediaViewportProps> = ({
         }
       }
 
-      if (isActive) {
+      if (isActive && inView) {
         rafId = requestAnimationFrame(draw);
+      } else {
+        rafId = 0;
       }
     };
 
-    rafId = requestAnimationFrame(draw);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView && !rafId) {
+          rafId = requestAnimationFrame(draw);
+        } else if (!inView && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { rootMargin: '140px 0px', threshold: 0.01 }
+    );
+    observer.observe(canvas);
+
     return () => {
+      observer.disconnect();
       window.removeEventListener('resize', resize);
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, [project.shaderTheme, isActive, videoReady, showingImage]);
 

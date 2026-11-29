@@ -3,6 +3,7 @@ import { motionState } from '../../store/motionState';
 
 /**
  * Velocity-stretching Liquid Glass droplet cursor with chromatic rim.
+ * Auto-sleeps its rAF loop when idle and uses GPU-composited transforms without live backdrop readbacks.
  * Automatically disabled on touch / coarse-pointer devices.
  */
 export const CustomLiquidCursor: React.FC = () => {
@@ -26,18 +27,6 @@ export const CustomLiquidCursor: React.FC = () => {
     let scaleTarget = 1;
     let currentScale = 1;
     let rafId = 0;
-
-    const onPointerMove = (e: PointerEvent) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-
-      motionState.pointerX = (e.clientX / window.innerWidth) * 2 - 1;
-      motionState.pointerY = -(e.clientY / window.innerHeight) * 2 + 1;
-
-      const target = e.target as HTMLElement | null;
-      const isInteractive = target?.closest('a, button, [data-magnetic], [data-interactive]');
-      scaleTarget = isInteractive ? 1.85 : 1;
-    };
 
     const render = () => {
       const vx = mouseX - prevX;
@@ -64,15 +53,45 @@ export const CustomLiquidCursor: React.FC = () => {
         1
       )}deg) scale(${(stretch * currentScale).toFixed(3)}, ${(squash * currentScale).toFixed(3)})`;
 
-      rafId = requestAnimationFrame(render);
+      const settled =
+        dist < 0.15 &&
+        speed < 0.1 &&
+        Math.abs(scaleTarget - currentScale) < 0.005;
+
+      if (settled) {
+        motionState.pointerSpeed = 0;
+        rafId = 0;
+      } else {
+        rafId = requestAnimationFrame(render);
+      }
+    };
+
+    const wake = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(render);
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+
+      motionState.pointerX = (e.clientX / window.innerWidth) * 2 - 1;
+      motionState.pointerY = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      const target = e.target as HTMLElement | null;
+      const isInteractive = target?.closest('a, button, [data-magnetic], [data-interactive]');
+      scaleTarget = isInteractive ? 1.85 : 1;
+
+      wake();
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
-    rafId = requestAnimationFrame(render);
+    wake();
 
     return () => {
       window.removeEventListener('pointermove', onPointerMove);
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
 
@@ -80,14 +99,14 @@ export const CustomLiquidCursor: React.FC = () => {
     <div className="pointer-events-none fixed inset-0 z-[120] hidden md:block" aria-hidden="true">
       <div
         ref={dotRef}
-        className="fixed top-0 left-0 h-[7px] w-[7px] rounded-full bg-white shadow-[0_0_12px_rgba(56,189,248,0.95)]"
+        className="fixed top-0 left-0 h-[7px] w-[7px] rounded-full bg-white shadow-[0_0_12px_rgba(56,189,248,0.95)] will-change-transform"
       />
       <div
         ref={lensRef}
-        className="fixed top-0 left-0 h-10 w-10 rounded-full border border-white/30 bg-white/[0.04] backdrop-blur-[3px] shadow-[inset_0_1px_2px_rgba(255,255,255,0.55),0_0_24px_rgba(56,189,248,0.18)]"
+        className="fixed top-0 left-0 h-10 w-10 rounded-full border border-white/35 bg-white/[0.045] shadow-[inset_0_1px_2px_rgba(255,255,255,0.6),0_0_24px_rgba(56,189,248,0.2)] will-change-transform"
         style={{
           backgroundImage:
-            'conic-gradient(from 45deg, rgba(56,189,248,0.22), rgba(168,85,247,0.22), rgba(251,146,60,0.2), rgba(52,211,153,0.22), rgba(56,189,248,0.22))',
+            'conic-gradient(from 45deg, rgba(56,189,248,0.24), rgba(168,85,247,0.24), rgba(251,146,60,0.2), rgba(52,211,153,0.24), rgba(56,189,248,0.24))',
         }}
       />
     </div>
