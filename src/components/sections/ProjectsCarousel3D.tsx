@@ -88,18 +88,18 @@ export const ProjectsCarousel3D: React.FC<ProjectsCarousel3DProps> = ({ content 
             type="button"
             onClick={() => selectIndex(activeIndex - 1)}
             aria-label="Previous Project"
-            className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-full text-white transition hover:border-cyan-300/60 hover:scale-105 active:scale-95 cursor-pointer"
+            className="liquid-glass-pill glass-gloss-60 flex h-11 w-11 items-center justify-center rounded-full text-white transition hover:border-cyan-300/60 hover:scale-105 active:scale-95 cursor-pointer"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
-          <span className="font-mono-tech text-xs text-slate-300 px-2">
+          <span className="font-mono-tech text-xs text-slate-200 px-2">
             0{activeIndex + 1} / 0{total}
           </span>
           <button
             type="button"
             onClick={() => selectIndex(activeIndex + 1)}
             aria-label="Next Project"
-            className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-full text-white transition hover:border-cyan-300/60 hover:scale-105 active:scale-95 cursor-pointer"
+            className="liquid-glass-pill glass-gloss-60 flex h-11 w-11 items-center justify-center rounded-full text-white transition hover:border-cyan-300/60 hover:scale-105 active:scale-95 cursor-pointer"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
@@ -141,6 +141,7 @@ export const ProjectsCarousel3D: React.FC<ProjectsCarousel3DProps> = ({ content 
                 className="col-start-1 row-start-1 w-full max-w-2xl transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
               >
                 <LiquidGlassCard
+                  glossiness="0.7"
                   tiltStrength={isCenter ? 4 : 0}
                   interactive={isCenter}
                   className="p-5 sm:p-7"
@@ -203,11 +204,11 @@ export const ProjectsCarousel3D: React.FC<ProjectsCarousel3DProps> = ({ content 
                         rel="noreferrer"
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => e.stopPropagation()}
-                        className="font-mono-tech inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.08] px-3 py-1 text-[11px] font-medium text-white transition hover:border-cyan-300/60 hover:bg-cyan-400/15"
+                        className="liquid-glass-pill glass-gloss-60 font-mono-tech inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-medium text-white transition hover:border-cyan-300/60"
                       >
                         <Github className="h-3.5 w-3.5 text-cyan-300" />
                         <span>{project.repoLabel ?? 'GitHub'}</span>
-                        <ExternalLink className="h-3 w-3 opacity-70" />
+                        <ExternalLink className="h-3 w-3 opacity-75" />
                       </a>
                     )}
                   </div>
@@ -250,7 +251,7 @@ export const ProjectsCarousel3D: React.FC<ProjectsCarousel3DProps> = ({ content 
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {content.labVaultItems.map((lab) => (
-            <LiquidGlassCard key={lab.name} tiltStrength={5} className="p-5 flex flex-col justify-between">
+            <LiquidGlassCard key={lab.name} glossiness="0.8" tiltStrength={5} className="p-5 flex flex-col justify-between">
               <div>
                 <p className="font-mono-tech text-[10px] tracking-wider text-cyan-300 uppercase">
                   {lab.stack}
@@ -258,7 +259,7 @@ export const ProjectsCarousel3D: React.FC<ProjectsCarousel3DProps> = ({ content 
                 <h4 className="font-display mt-2 text-base font-bold text-white">
                   {lab.name}
                 </h4>
-                <p className="mt-2 text-xs leading-relaxed text-slate-300/85">
+                <p className="mt-2 text-xs leading-relaxed text-slate-200/90">
                   {lab.desc}
                 </p>
               </div>

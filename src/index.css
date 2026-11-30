@@ -53,23 +53,32 @@
   --rx: 0deg;
   --ry: 0deg;
 
-  position: relative;
-  background: linear-gradient(
+  /* Default optical tier = 0.8 (Architectural Glass) */
+  --glass-blur: 12px;
+  --glass-sat: 160%;
+  --glass-bright: 0.92;
+  --glass-bg: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.062) 0%,
-    rgba(255, 255, 255, 0.018) 48%,
-    rgba(165, 243, 252, 0.032) 100%
+    rgba(7, 11, 22, 0.42) 0%,
+    rgba(4, 7, 16, 0.32) 55%,
+    rgba(148, 210, 255, 0.045) 100%
   );
-  backdrop-filter: blur(16px) saturate(185%) brightness(1.06);
-  -webkit-backdrop-filter: blur(16px) saturate(185%) brightness(1.06);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-top-edge: rgba(255, 255, 255, 0.34);
+  --glass-shadow: 0 22px 54px -15px rgba(0, 0, 0, 0.68);
+
+  position: relative;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+  border: 1px solid var(--glass-border);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
-    inset 1px 0 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 0 var(--glass-top-edge),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.09),
     inset 0 0 36px rgba(255, 255, 255, 0.025),
-    0 24px 60px -15px rgba(0, 0, 0, 0.68);
-  transform-style: preserve-3d;
+    var(--glass-shadow);
+  text-shadow: 0 1px 10px rgba(2, 4, 10, 0.45);
 }
 
 /* Concentric Prismatic Rainbow Dispersion Rim (Newton Spectrum on Hover) */
@@ -129,20 +138,126 @@
   transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Pill / Capsule Variant (Navbar & Controls) */
+/* Pill / Capsule Variant (Navbar & Interactive Controls — Defaults to Glossiness 0.6) */
 .liquid-glass-pill {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.085) 0%,
-    rgba(255, 255, 255, 0.028) 100%
+  --glass-blur: 26px;
+  --glass-sat: 170%;
+  --glass-bright: 0.82;
+  --glass-bg: linear-gradient(
+    165deg,
+    rgba(9, 14, 28, 0.74) 0%,
+    rgba(5, 8, 18, 0.62) 60%,
+    rgba(56, 189, 248, 0.08) 100%
   );
-  backdrop-filter: blur(20px) saturate(195%);
-  -webkit-backdrop-filter: blur(20px) saturate(195%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  --glass-border: rgba(255, 255, 255, 0.21);
+  --glass-top-edge: rgba(255, 255, 255, 0.44);
+  --glass-shadow: 0 18px 46px -10px rgba(0, 0, 0, 0.78);
+
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+  border: 1px solid var(--glass-border);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06),
-    0 18px 44px -10px rgba(0, 0, 0, 0.72);
+    inset 0 1px 0 0 var(--glass-top-edge),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.07),
+    var(--glass-shadow);
+  text-shadow: 0 1px 10px rgba(2, 4, 10, 0.5);
+}
+
+/* ==========================================================================
+   4-TIER OPTICAL GLOSSINESS SCALE (0.9 = Crystal Clear -> 0.6 = Deep Satin)
+   Pure GPU-composited CSS backdrop-filter (zero SVG filter overhead -> ~60 FPS)
+   ========================================================================== */
+
+/* Glossiness 0.9: Crystal Clear HUD (ambient telemetry & status badges) */
+.glass-gloss-90 {
+  --glass-blur: 6px;
+  --glass-sat: 165%;
+  --glass-bright: 0.98;
+  --glass-bg: linear-gradient(
+    145deg,
+    rgba(8, 12, 24, 0.24) 0%,
+    rgba(5, 8, 18, 0.14) 55%,
+    rgba(165, 243, 252, 0.04) 100%
+  );
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-top-edge: rgba(255, 255, 255, 0.34);
+  --glass-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.56);
+}
+
+/* Glossiness 0.8: Architectural Glass (Hero KPIs, Contact outer frame, Lab Vault) */
+.glass-gloss-80 {
+  --glass-blur: 12px;
+  --glass-sat: 165%;
+  --glass-bright: 0.94;
+  --glass-bg: linear-gradient(
+    145deg,
+    rgba(7, 11, 22, 0.34) 0%,
+    rgba(4, 7, 16, 0.24) 55%,
+    rgba(148, 210, 255, 0.045) 100%
+  );
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-top-edge: rgba(255, 255, 255, 0.36);
+  --glass-shadow: 0 22px 54px -15px rgba(0, 0, 0, 0.66);
+}
+
+/* Glossiness 0.7: Satin Frosted Reading Tier (Aumovio, Timeline, Carousel, Lab3D, Skills) */
+.glass-gloss-70 {
+  --glass-blur: 18px;
+  --glass-sat: 160%;
+  --glass-bright: 0.88;
+  --glass-bg: linear-gradient(
+    145deg,
+    rgba(6, 10, 20, 0.46) 0%,
+    rgba(4, 7, 15, 0.36) 58%,
+    rgba(165, 243, 252, 0.05) 100%
+  );
+  --glass-border: rgba(255, 255, 255, 0.17);
+  --glass-top-edge: rgba(255, 255, 255, 0.40);
+  --glass-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.70);
+}
+
+/* Glossiness 0.6: Deep Satin Controls (Navbar, Primary/Glass Buttons & Pills) */
+.glass-gloss-60 {
+  --glass-blur: 24px;
+  --glass-sat: 175%;
+  --glass-bright: 0.84;
+  --glass-bg: linear-gradient(
+    165deg,
+    rgba(8, 13, 26, 0.62) 0%,
+    rgba(4, 7, 16, 0.50) 60%,
+    rgba(56, 189, 248, 0.09) 100%
+  );
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --glass-top-edge: rgba(255, 255, 255, 0.46);
+  --glass-shadow: 0 18px 46px -10px rgba(0, 0, 0, 0.76);
+}
+
+/* Primary CTA Elevated Satin Tint (subtle cyan-ice sheen over 0.6 obsidian glass) */
+.liquid-glass-btn-primary {
+  --glass-bg: linear-gradient(
+    165deg,
+    rgba(15, 26, 48, 0.80) 0%,
+    rgba(7, 13, 28, 0.68) 58%,
+    rgba(56, 189, 248, 0.16) 100%
+  );
+  --glass-border: rgba(186, 230, 253, 0.30);
+  --glass-top-edge: rgba(255, 255, 255, 0.52);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-top-edge),
+    inset 0 -1px 0 0 rgba(56, 189, 248, 0.14),
+    0 0 32px rgba(56, 189, 248, 0.20),
+    0 18px 40px -12px rgba(0, 0, 0, 0.80);
+}
+
+.liquid-glass-btn-primary:hover {
+  --glass-bg: linear-gradient(
+    165deg,
+    rgba(20, 36, 64, 0.84) 0%,
+    rgba(10, 19, 38, 0.74) 58%,
+    rgba(56, 189, 248, 0.24) 100%
+  );
+  --glass-border: rgba(186, 230, 253, 0.48);
 }
 
 /* Lightweight Optical Micro-Grain Texture (Zero Live SVG feTurbulence Cost) */

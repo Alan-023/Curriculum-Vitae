@@ -256,11 +256,11 @@ export const GLBOpticalSandbox: React.FC<GLBOpticalSandboxProps> = ({ content })
       id="lab3d"
       className="relative mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 lg:py-28"
     >
-      <LiquidGlassCard tiltStrength={1.2} className="p-6 sm:p-8 lg:p-10">
+      <LiquidGlassCard glossiness="0.7" tiltStrength={1.2} className="p-6 sm:p-8 lg:p-10">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
           {/* Left Controls & Material Optics Spec */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/30 bg-cyan-400/10 px-3 py-1 text-[10px] font-mono-tech tracking-widest text-cyan-200 uppercase">
+            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/35 bg-[#061826]/70 px-3 py-1 text-[10px] font-mono-tech tracking-widest text-cyan-200 uppercase">
               <Box className="h-3.5 w-3.5 text-cyan-300" />
               <span>{content.eyebrow}</span>
             </div>
@@ -274,13 +274,13 @@ export const GLBOpticalSandbox: React.FC<GLBOpticalSandboxProps> = ({ content })
               </span>
             </h2>
 
-            <p className="text-sm leading-relaxed text-slate-300/90">
+            <p className="text-sm leading-relaxed text-slate-200/92">
               {content.description}
             </p>
 
             {/* Optical IOR Presets */}
             <div className="space-y-2 pt-1">
-              <p className="font-mono-tech text-[11px] text-slate-400 uppercase tracking-wider">
+              <p className="font-mono-tech text-[11px] text-slate-300/90 uppercase tracking-wider">
                 Refraction Material Preset
               </p>
               <div className="flex flex-col gap-2">
@@ -289,10 +289,10 @@ export const GLBOpticalSandbox: React.FC<GLBOpticalSandboxProps> = ({ content })
                     key={p.id}
                     type="button"
                     onClick={() => setActivePresetIdx(idx)}
-                    className={`flex items-center justify-between rounded-2xl border px-4 py-2.5 text-left text-xs transition cursor-pointer ${
+                    className={`flex items-center justify-between rounded-2xl border px-4 py-2.5 text-left text-xs backdrop-blur-md transition cursor-pointer ${
                       activePresetIdx === idx
-                        ? 'border-cyan-300/60 bg-cyan-400/15 text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.35)]'
-                        : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25'
+                        ? 'border-cyan-300/65 bg-[#082236]/78 text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.42),0_10px_24px_rgba(0,0,0,0.45)]'
+                        : 'border-white/16 bg-[#060b18]/60 text-slate-200 hover:border-white/30 hover:bg-[#0a1326]/74 hover:text-white'
                     }`}
                   >
                     <span className="font-semibold">{p.label}</span>
@@ -306,7 +306,7 @@ export const GLBOpticalSandbox: React.FC<GLBOpticalSandboxProps> = ({ content })
 
             {/* File Upload / Custom GLB Loader */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <label className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white transition hover:border-cyan-300/60 hover:bg-white/15 cursor-pointer">
+              <label className="liquid-glass-pill glass-gloss-60 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-white transition hover:border-cyan-300/60 cursor-pointer">
                 <Upload className="h-3.5 w-3.5 text-cyan-300" />
                 <span>Load Custom .GLB</span>
                 <input
@@ -321,7 +321,7 @@ export const GLBOpticalSandbox: React.FC<GLBOpticalSandboxProps> = ({ content })
                 <button
                   type="button"
                   onClick={resetDefault}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-3.5 py-2 text-xs text-slate-300 hover:text-white cursor-pointer"
+                  className="liquid-glass-pill glass-gloss-60 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs text-slate-200 hover:text-white cursor-pointer"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>{content.resetModel}</span>

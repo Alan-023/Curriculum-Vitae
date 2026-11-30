@@ -26,7 +26,7 @@ export const ContactPortal: React.FC<ContactPortalProps> = ({ content }) => {
       id="contact"
       className="relative mx-auto w-full max-w-7xl px-5 pt-16 pb-16 sm:px-8 lg:pt-24"
     >
-      <LiquidGlassCard tiltStrength={2.2} className="p-8 sm:p-12 lg:p-16 text-center">
+      <LiquidGlassCard glossiness="0.8" tiltStrength={2.2} className="p-8 sm:p-12 lg:p-16 text-center">
         <p className="font-mono-tech text-xs tracking-[0.22em] text-cyan-300 uppercase">
           {content.eyebrow}
         </p>
@@ -40,7 +40,7 @@ export const ContactPortal: React.FC<ContactPortalProps> = ({ content }) => {
           </span>
         </h2>
 
-        <p className="mx-auto mt-5 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-300/90">
+        <p className="mx-auto mt-5 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-100/95">
           {content.subtitle}
         </p>
 
@@ -74,39 +74,39 @@ export const ContactPortal: React.FC<ContactPortalProps> = ({ content }) => {
             href="https://www.linkedin.com/in/alan-avina"
             target="_blank"
             rel="noreferrer"
-            className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-slate-200 transition hover:text-white hover:border-cyan-300/50"
+            className="liquid-glass-pill glass-gloss-60 inline-flex items-center gap-2 rounded-full px-4 py-2 text-slate-100 transition hover:text-white hover:border-cyan-300/55"
           >
             <Linkedin className="h-3.5 w-3.5 text-sky-300" />
             <span>LinkedIn / alan-avina</span>
-            <ExternalLink className="h-3 w-3 opacity-60" />
+            <ExternalLink className="h-3 w-3 opacity-70" />
           </a>
 
           <a
             href="https://github.com/Alan-023"
             target="_blank"
             rel="noreferrer"
-            className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-slate-200 transition hover:text-white hover:border-cyan-300/50"
+            className="liquid-glass-pill glass-gloss-60 inline-flex items-center gap-2 rounded-full px-4 py-2 text-slate-100 transition hover:text-white hover:border-cyan-300/55"
           >
             <Github className="h-3.5 w-3.5 text-white" />
             <span>GitHub / Alan-023</span>
-            <ExternalLink className="h-3 w-3 opacity-60" />
+            <ExternalLink className="h-3 w-3 opacity-70" />
           </a>
 
           <a
             href="mailto:alan.avinav@gmail.com"
-            className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono-tech text-slate-200 transition hover:text-white hover:border-cyan-300/50"
+            className="liquid-glass-pill glass-gloss-60 inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono-tech text-slate-100 transition hover:text-white hover:border-cyan-300/55"
           >
             <Mail className="h-3.5 w-3.5 text-emerald-300" />
             <span>alan.avinav@gmail.com</span>
           </a>
         </div>
 
-        <p className="font-mono-tech mt-8 text-xs text-slate-400">
+        <p className="font-mono-tech mt-8 text-xs text-slate-300/90">
           {content.availability}
         </p>
 
-        <div className="mt-10 border-t border-white/10 pt-6 text-center">
-          <p className="font-mono-tech text-[11px] text-slate-400/90">
+        <div className="mt-10 border-t border-white/12 pt-6 text-center">
+          <p className="font-mono-tech text-[11px] text-slate-300/85">
             © {new Date().getFullYear()} · {content.footerNote}
           </p>
         </div>

@@ -44,7 +44,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ content, onExploreAumo
         <div className="lg:col-span-8 space-y-4 sm:space-y-5">
           {/* Live Aumovio Status Capsule */}
           <div data-hero-reveal className="inline-flex max-w-full">
-            <div className="liquid-glass-pill inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-[11px] font-medium tracking-wider text-slate-200">
+            <div className="liquid-glass-pill glass-gloss-90 inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-[11px] font-medium tracking-wider text-slate-100">
               <span className="relative flex h-2 w-2 shrink-0">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-80" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
@@ -151,11 +151,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ content, onExploreAumo
 
         {/* Right 4-Col Optical Framing Telemetry (Frames the 3D Refractive Sculpture behind it) */}
         <div data-hero-reveal className="hidden lg:flex lg:col-span-4 flex-col items-end justify-end h-full min-h-[340px] pointer-events-none">
-          <div className="liquid-glass-pill rounded-2xl px-4 py-3 text-right max-w-[230px] border border-white/10">
+          <div className="liquid-glass-pill glass-gloss-90 rounded-2xl px-4 py-3 text-right max-w-[230px]">
             <p className="font-mono-tech text-[10px] tracking-widest text-cyan-300 uppercase">
               OPTICAL CORE // IOR 1.52
             </p>
-            <p className="mt-1 text-xs text-slate-300 leading-snug">
+            <p className="mt-1 text-xs text-slate-200 leading-snug">
               Move cursor or scroll to bend real-time chromatic light & morph scene geometry.
             </p>
           </div>
@@ -170,6 +170,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ content, onExploreAumo
         {content.kpis.map((kpi, idx) => (
           <LiquidGlassCard
             key={kpi.label}
+            glossiness="0.8"
             tiltStrength={4.5}
             className="p-5 sm:p-6 transition-colors"
           >
@@ -177,12 +178,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ content, onExploreAumo
               <span className="font-display tabular-nums text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
                 {kpi.value}
               </span>
-              <span className="font-mono-tech text-[10px] text-cyan-300/80">
+              <span className="font-mono-tech text-[10px] text-cyan-300/85">
                 0{idx + 1} // KPI
               </span>
             </div>
             <p className="mt-1.5 text-sm font-semibold text-slate-100">{kpi.label}</p>
-            <p className="font-mono-tech mt-1 text-xs text-slate-400">{kpi.sub}</p>
+            <p className="font-mono-tech mt-1 text-xs text-slate-300/90">{kpi.sub}</p>
           </LiquidGlassCard>
         ))}
       </div>

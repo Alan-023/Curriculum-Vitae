@@ -91,7 +91,7 @@ export const ExperienceTimeline: React.FC<ExperienceTimelineProps> = ({ content 
                 <span className="h-1.5 w-1.5 rounded-full bg-cyan-300" />
               </div>
 
-              <LiquidGlassCard tiltStrength={3.2} className="p-6 sm:p-8 lg:p-9">
+              <LiquidGlassCard glossiness="0.7" tiltStrength={3.2} className="p-6 sm:p-8 lg:p-9">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div>
                     <div className="flex flex-wrap items-center gap-2.5">

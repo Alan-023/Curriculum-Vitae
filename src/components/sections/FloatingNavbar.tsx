@@ -52,7 +52,7 @@ export const FloatingNavbar: React.FC<FloatingNavbarProps> = ({
     <header className="fixed inset-x-0 top-4 z-50 flex justify-center px-3 sm:top-5 sm:px-6">
       <nav
         aria-label="Primary Navigation"
-        className="liquid-glass-pill flex w-full max-w-6xl items-center justify-between gap-2 rounded-full px-3 py-2 sm:px-5 sm:py-2.5"
+        className="liquid-glass-pill glass-gloss-60 flex w-full max-w-6xl items-center justify-between gap-2 rounded-full px-3 py-2 sm:px-5 sm:py-2.5"
       >
         {/* Brand Monogram + Live Telemetry */}
         <button
@@ -74,7 +74,7 @@ export const FloatingNavbar: React.FC<FloatingNavbarProps> = ({
         </button>
 
         {/* Capsule Section Links */}
-        <ul className="hidden lg:flex items-center gap-1 rounded-full bg-black/25 p-1 border border-white/[0.06]">
+        <ul className="hidden lg:flex items-center gap-1 rounded-full bg-[#040710]/50 p-1 border border-white/[0.09]">
           {links.map((item) => {
             const isActive = activeSection === item.id;
             return (
@@ -84,8 +84,8 @@ export const FloatingNavbar: React.FC<FloatingNavbarProps> = ({
                   onClick={() => onNavigate(item.id)}
                   className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium tracking-wide transition-all duration-300 cursor-pointer ${
                     isActive
-                      ? 'bg-white/14 text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.4),0_0_18px_rgba(56,189,248,0.22)]'
-                      : 'text-slate-300/85 hover:text-white hover:bg-white/[0.05]'
+                      ? 'bg-white/16 text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_0_18px_rgba(56,189,248,0.24)]'
+                      : 'text-slate-200/90 hover:text-white hover:bg-white/[0.08]'
                   }`}
                 >
                   {item.id === 'aumovio' && (
@@ -104,7 +104,7 @@ export const FloatingNavbar: React.FC<FloatingNavbarProps> = ({
             type="button"
             onClick={onToggleLang}
             aria-label="Toggle Language English / Español"
-            className="font-mono-tech inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-cyan-300/50 hover:bg-white/10 hover:text-white cursor-pointer"
+            className="font-mono-tech inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#060a16]/65 px-3 py-1.5 text-xs font-medium text-slate-100 transition hover:border-cyan-300/60 hover:bg-white/12 hover:text-white cursor-pointer"
           >
             <Globe className="h-3.5 w-3.5 text-cyan-300" />
             <span>{lang.toUpperCase()}</span>
@@ -113,7 +113,7 @@ export const FloatingNavbar: React.FC<FloatingNavbarProps> = ({
           <a
             href="/Alan_Avina_CV.pdf"
             download="Alan_Emmanuel_Avina_Venegas_CV.pdf"
-            className="inline-flex items-center gap-1.5 rounded-full border border-cyan-300/35 bg-cyan-400/15 px-3.5 py-1.5 text-xs font-semibold text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.4),0_0_22px_rgba(56,189,248,0.2)] transition hover:bg-cyan-400/25 hover:border-cyan-200/60"
+            className="inline-flex items-center gap-1.5 rounded-full border border-cyan-300/45 bg-[#081b2a]/75 px-3.5 py-1.5 text-xs font-semibold text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_0_22px_rgba(56,189,248,0.24)] transition hover:bg-cyan-400/25 hover:border-cyan-200/70"
           >
             <Download className="h-3.5 w-3.5 text-cyan-200" />
             <span className="hidden sm:inline">{nav.downloadCv}</span>

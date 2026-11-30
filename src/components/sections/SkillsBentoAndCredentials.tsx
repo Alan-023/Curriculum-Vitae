@@ -63,6 +63,7 @@ export const SkillsBentoAndCredentials: React.FC<SkillsBentoAndCredentialsProps>
           <LiquidGlassCard
             key={cat.title}
             data-bento-cell
+            glossiness="0.7"
             tiltStrength={3.5}
             className={`${cat.span} p-6 sm:p-8 flex flex-col justify-between`}
           >
@@ -77,7 +78,7 @@ export const SkillsBentoAndCredentials: React.FC<SkillsBentoAndCredentialsProps>
               <h3 className="font-display mt-2.5 text-xl sm:text-2xl font-bold text-white">
                 {cat.title}
               </h3>
-              <p className="mt-1.5 text-xs sm:text-sm text-slate-300/85 leading-relaxed">
+              <p className="mt-1.5 text-xs sm:text-sm text-slate-200/90 leading-relaxed">
                 {cat.description}
               </p>
             </div>
@@ -87,7 +88,7 @@ export const SkillsBentoAndCredentials: React.FC<SkillsBentoAndCredentialsProps>
                 <span
                   key={skill}
                   data-interactive
-                  className="font-mono-tech rounded-full border border-white/14 bg-white/[0.05] px-3 py-1.5 text-xs text-slate-100 transition duration-200 hover:-translate-y-0.5 hover:border-cyan-300/60 hover:bg-cyan-400/15 hover:text-white"
+                  className="font-mono-tech rounded-full border border-white/16 bg-[#060b18]/58 px-3 py-1.5 text-xs text-slate-100 transition duration-200 hover:-translate-y-0.5 hover:border-cyan-300/60 hover:bg-cyan-400/18 hover:text-white"
                 >
                   {skill}
                 </span>
@@ -99,6 +100,7 @@ export const SkillsBentoAndCredentials: React.FC<SkillsBentoAndCredentialsProps>
         {/* Education Cell (5 cols) */}
         <LiquidGlassCard
           data-bento-cell
+          glossiness="0.7"
           tiltStrength={3.5}
           className="md:col-span-5 p-6 sm:p-8 flex flex-col justify-between"
         >
@@ -144,6 +146,7 @@ export const SkillsBentoAndCredentials: React.FC<SkillsBentoAndCredentialsProps>
         {/* Certifications + Languages & Executive Leadership Cell (7 cols) */}
         <LiquidGlassCard
           data-bento-cell
+          glossiness="0.7"
           tiltStrength={3.5}
           className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6"
         >
@@ -157,11 +160,11 @@ export const SkillsBentoAndCredentials: React.FC<SkillsBentoAndCredentialsProps>
               {content.certifications.items.map((cert) => (
                 <div
                   key={cert.name}
-                  className="rounded-[18px] border border-white/12 bg-black/35 p-4"
+                  className="rounded-[18px] border border-white/14 bg-[#040710]/58 p-4"
                 >
                   <p className="font-mono-tech text-[10px] text-cyan-300">{cert.code}</p>
                   <h4 className="mt-1 text-sm font-bold text-white">{cert.name}</h4>
-                  <p className="mt-0.5 text-xs text-slate-400">{cert.issuer}</p>
+                  <p className="mt-0.5 text-xs text-slate-300/90">{cert.issuer}</p>
                 </div>
               ))}
             </div>

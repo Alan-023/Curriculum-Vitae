@@ -1,6 +1,14 @@
 import React, { useRef, useEffect } from 'react';
 import gsap from 'gsap';
 import { cn } from '../../lib/cn';
+import type { OpticalGlossiness } from './LiquidGlassCard';
+
+const BUTTON_GLOSS_CLASS: Record<OpticalGlossiness, string> = {
+  '0.6': 'glass-gloss-60',
+  '0.7': 'glass-gloss-70',
+  '0.8': 'glass-gloss-80',
+  '0.9': 'glass-gloss-90',
+};
 
 interface MagneticButtonProps {
   children: React.ReactNode;
@@ -10,6 +18,7 @@ interface MagneticButtonProps {
   rel?: string;
   onClick?: () => void;
   variant?: 'primary' | 'glass' | 'ghost';
+  glossiness?: OpticalGlossiness;
   className?: string;
   ariaLabel?: string;
 }
@@ -22,6 +31,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   rel,
   onClick,
   variant = 'primary',
+  glossiness,
   className,
   ariaLabel,
 }) => {
@@ -71,13 +81,25 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
     };
   }, []);
 
+  const resolvedGloss: OpticalGlossiness = glossiness ?? (variant === 'ghost' ? '0.7' : '0.6');
+  const glossClass = BUTTON_GLOSS_CLASS[resolvedGloss];
+
   const baseStyles = cn(
-    'group relative inline-flex items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold tracking-wide transition-transform duration-200 active:scale-[0.97] cursor-pointer select-none overflow-hidden',
+    'group relative inline-flex items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold tracking-wide transition-all duration-200 active:scale-[0.97] cursor-pointer select-none overflow-hidden',
     variant === 'primary' &&
-      'liquid-glass-surface bg-white/[0.11] text-white shadow-[0_0_32px_rgba(56,189,248,0.22)] hover:bg-white/[0.16]',
-    variant === 'glass' && 'liquid-glass-surface text-slate-100 hover:text-white',
+      cn('liquid-glass-surface', glossClass, 'liquid-glass-btn-primary text-white'),
+    variant === 'glass' &&
+      cn(
+        'liquid-glass-surface',
+        glossClass,
+        'text-slate-100 hover:border-white/35 hover:text-white'
+      ),
     variant === 'ghost' &&
-      'border border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25 hover:bg-white/[0.07] hover:text-white',
+      cn(
+        'liquid-glass-pill',
+        glossClass,
+        'text-slate-200 hover:border-white/30 hover:text-white'
+      ),
     className
   );
 

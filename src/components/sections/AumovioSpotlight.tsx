@@ -119,10 +119,10 @@ export const AumovioSpotlight: React.FC<AumovioSpotlightProps> = ({ content }) =
         </div>
 
         <div data-aumovio-reveal className="flex flex-col items-start lg:items-end gap-1.5">
-          <span className="font-mono-tech rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-xs font-semibold text-white">
+          <span className="liquid-glass-pill glass-gloss-70 font-mono-tech rounded-full px-4 py-1.5 text-xs font-semibold text-white">
             {content.period}
           </span>
-          <span className="font-mono-tech text-[11px] text-slate-400">
+          <span className="font-mono-tech text-[11px] text-slate-300/90">
             {content.contractNote}
           </span>
         </div>
@@ -130,7 +130,7 @@ export const AumovioSpotlight: React.FC<AumovioSpotlightProps> = ({ content }) =
 
       <p
         data-aumovio-reveal
-        className="mt-6 max-w-4xl text-base sm:text-lg leading-relaxed text-slate-300/90"
+        className="mt-6 max-w-4xl text-base sm:text-lg leading-relaxed text-slate-200/92"
       >
         {content.intro}
       </p>
@@ -141,7 +141,7 @@ export const AumovioSpotlight: React.FC<AumovioSpotlightProps> = ({ content }) =
         className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3"
       >
         {content.metrics.map((m) => (
-          <LiquidGlassCard key={m.label} tiltStrength={5} className="p-6 sm:p-7">
+          <LiquidGlassCard key={m.label} glossiness="0.7" tiltStrength={5} className="p-6 sm:p-7">
             <div className="flex items-baseline gap-2">
               <span className="font-display tabular-nums text-4xl sm:text-5xl font-extrabold text-white">
                 {m.value}
@@ -151,7 +151,7 @@ export const AumovioSpotlight: React.FC<AumovioSpotlightProps> = ({ content }) =
               </span>
             </div>
             <h3 className="mt-3 text-base font-semibold text-white">{m.label}</h3>
-            <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-slate-300/85">
+            <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-slate-200/90">
               {m.detail}
             </p>
           </LiquidGlassCard>
@@ -161,6 +161,7 @@ export const AumovioSpotlight: React.FC<AumovioSpotlightProps> = ({ content }) =
       {/* Interactive 5-Node Distributed Pipeline Visualizer */}
       <LiquidGlassCard
         data-aumovio-reveal
+        glossiness="0.7"
         tiltStrength={1.8}
         className="mt-8 p-6 sm:p-8 lg:p-10"
       >
@@ -172,7 +173,7 @@ export const AumovioSpotlight: React.FC<AumovioSpotlightProps> = ({ content }) =
                 {content.pipelineTitle}
               </h3>
             </div>
-            <p className="font-mono-tech mt-1 text-xs text-slate-400">
+            <p className="font-mono-tech mt-1 text-xs text-slate-300/90">
               {content.pipelineHint}
             </p>
           </div>
@@ -210,39 +211,39 @@ export const AumovioSpotlight: React.FC<AumovioSpotlightProps> = ({ content }) =
                   motionState.aumovioHoveredNode = -1;
                 }}
                 onClick={() => setSelectedNode(idx)}
-                className={`group relative flex flex-col justify-between rounded-[18px] border p-4 text-left transition-all duration-300 cursor-pointer ${
+                className={`group relative flex flex-col justify-between rounded-[18px] border p-4 text-left backdrop-blur-md transition-all duration-300 cursor-pointer ${
                   isSelected || isSimActive
-                    ? 'border-white/35 bg-white/[0.10] shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_12px_30px_rgba(0,0,0,0.45)] -translate-y-1'
-                    : 'border-white/10 bg-white/[0.025] hover:border-white/25 hover:bg-white/[0.06]'
+                    ? 'border-white/40 bg-[#0b152a]/76 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_12px_30px_rgba(0,0,0,0.5)] -translate-y-1'
+                    : 'border-white/14 bg-[#050914]/52 hover:border-white/28 hover:bg-[#081022]/68'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-black/40"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-black/50"
                       style={{
                         boxShadow: isSelected ? `0 0 20px ${node.accent}44` : undefined,
                       }}
                     >
                       <Icon className="h-4 w-4" style={{ color: node.accent }} />
                     </span>
-                    <span className="font-mono-tech text-[10px] text-slate-400">
+                    <span className="font-mono-tech text-[10px] text-slate-300/80">
                       0{idx + 1}
                     </span>
                   </div>
 
-                  <p className="font-mono-tech mt-3 text-[9px] tracking-widest text-slate-400 uppercase">
+                  <p className="font-mono-tech mt-3 text-[9px] tracking-widest text-slate-300/85 uppercase">
                     {node.step}
                   </p>
                   <h4 className="mt-1 text-sm font-bold text-white leading-snug">
                     {node.title}
                   </h4>
-                  <p className="mt-1 text-xs text-slate-300/80 line-clamp-2">
+                  <p className="mt-1 text-xs text-slate-200/85 line-clamp-2">
                     {node.subtitle}
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-white/[0.07] flex items-center justify-between">
+                <div className="mt-4 pt-3 border-t border-white/[0.08] flex items-center justify-between">
                   <span
                     className="font-mono-tech text-[10px] font-semibold"
                     style={{ color: node.accent }}
@@ -260,7 +261,7 @@ export const AumovioSpotlight: React.FC<AumovioSpotlightProps> = ({ content }) =
 
         {/* Concentric Inspector Detail & Live Telemetry Console */}
         <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="lg:col-span-7 rounded-[18px] border border-white/12 bg-black/35 p-5">
+          <div className="lg:col-span-7 rounded-[18px] border border-white/14 bg-[#040710]/58 backdrop-blur-md p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span
                 className="font-mono-tech text-xs font-semibold uppercase tracking-wider"
