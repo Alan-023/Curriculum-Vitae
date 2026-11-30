@@ -1,8 +1,9 @@
-import React, { useRef, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Float, MeshTransmissionMaterial, useGLTF } from '@react-three/drei';
+import { Float, MeshTransmissionMaterial, useFBO, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { motionState } from '../../store/motionState';
+import { createObsidianOrbMaterial } from '../../lib/createObsidianOrbMaterial';
 
 export const LIQUID_CORE_GLB_PATH = '/models/aumovio-prism.glb';
 
@@ -20,13 +21,172 @@ interface ExtractedCoreAssets {
   satGeo: THREE.BufferGeometry | null;
 }
 
+interface RefractiveSatelliteOrbsProps {
+  satGeo: THREE.BufferGeometry;
+  highQuality: boolean;
+  satelliteSpreadRef: React.MutableRefObject<number>;
+}
+
+/**
+ * 5 Dark-Field Obsidian Refractive Crystal Satellites sharing:
+ *  - 1 GPU BufferGeometry (micro-beveled Blender geodesic crystal, 1,040 tris)
+ *  - 1 compiled GLSL program (`obsidian-orb-v1-darkfield`)
+ *  - 1 lightweight shared HalfFloat refraction FBO (256x256, 0 passes when hidden on Hero)
+ *
+ * Mounted AFTER TorusKnotCore so its useFrame runs strictly after TorusKnotCore's
+ * transmission pass, capturing the exact current frame with zero WebGL feedback hazards.
+ */
+const RefractiveSatelliteOrbs: React.FC<RefractiveSatelliteOrbsProps> = ({
+  satGeo,
+  highQuality,
+  satelliteSpreadRef,
+}) => {
+  const groupRef = useRef<THREE.Group>(null);
+  const pulseRef = useRef<number[]>([0, 0, 0, 0, 0]);
+  const viewProjRef = useRef(new THREE.Matrix4());
+
+  const fboSize = highQuality ? 256 : 160;
+  const satFbo = useFBO(fboSize, fboSize, {
+    samples: 0,
+    type: THREE.HalfFloatType,
+  });
+
+  const satelliteAngles = useMemo(
+    () => Array.from({ length: 5 }, (_, i) => (i / 5) * Math.PI * 2),
+    []
+  );
+
+  const orbMaterials = useMemo(
+    () =>
+      NODE_COLORS.map((hex) =>
+        createObsidianOrbMaterial({
+          accentColor: hex,
+          accentStrength: 0.18,
+          ior: 1.54,
+          roughness: 0.02,
+          chromaticAberration: 0.3,
+          envMapIntensity: 1.15,
+        })
+      ),
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      orbMaterials.forEach((mat) => mat.dispose());
+    };
+  }, [orbMaterials]);
+
+  useFrame((state, delta) => {
+    const group = groupRef.current;
+    if (!group) return;
+
+    const dt = Math.min(delta, 0.05);
+    const t = state.clock.elapsedTime;
+    const py = motionState.pointerY;
+    const satelliteSpread = satelliteSpreadRef.current;
+
+    const orbitSpeed = motionState.aumovioPulseActive ? 2.6 : 0.48;
+    group.rotation.z = t * orbitSpeed;
+    group.rotation.x = 0.45 + py * 0.2;
+
+    const children = group.children;
+    let anyVisible = false;
+    const baseAberration = 0.28 + motionState.pointerSpeed * 0.35;
+
+    for (let idx = 0; idx < children.length; idx++) {
+      const child = children[idx];
+      const isHovered = motionState.aumovioHoveredNode === idx || motionState.aumovioPulseActive;
+      const targetNodeScale = satelliteSpread * (isHovered ? 1.55 : 0.98);
+      const nextScale = THREE.MathUtils.lerp(
+        child.scale.x,
+        Math.max(0.001, targetNodeScale),
+        dt * 7
+      );
+      child.scale.setScalar(nextScale);
+      const visible = nextScale > 0.015;
+      child.visible = visible;
+
+      if (visible) {
+        anyVisible = true;
+        const angle = satelliteAngles[idx];
+        const radius = THREE.MathUtils.lerp(0.45, 1.72, satelliteSpread);
+        child.position.set(
+          Math.cos(angle) * radius,
+          Math.sin(angle) * radius,
+          Math.sin(t * 1.6 + idx) * 0.22 * satelliteSpread
+        );
+        child.rotation.y = t * 0.9 + idx;
+        child.rotation.x = t * 0.55;
+
+        const nextPulse = THREE.MathUtils.lerp(
+          pulseRef.current[idx],
+          isHovered ? 1.0 : 0.0,
+          dt * 7
+        );
+        pulseRef.current[idx] = nextPulse;
+
+        const mat = orbMaterials[idx];
+        mat.orbUniforms.uTime.value = t;
+        mat.orbUniforms.uPulse.value = nextPulse;
+        mat.orbUniforms.uChromaticAberration.value = THREE.MathUtils.lerp(
+          mat.orbUniforms.uChromaticAberration.value,
+          baseAberration,
+          dt * 6
+        );
+      }
+    }
+
+    // Zero-cost Hero bypass: skip offscreen refraction capture whenever orbs are tucked away
+    if (!anyVisible) return;
+
+    // Single lightweight 256x256 capture of backdrop, rings & TorusKnot for all 5 orbs combined
+    viewProjRef.current.multiplyMatrices(
+      state.camera.projectionMatrix,
+      state.camera.matrixWorldInverse
+    );
+    const oldTone = state.gl.toneMapping;
+    const oldTarget = state.gl.getRenderTarget();
+
+    group.visible = false;
+    state.gl.toneMapping = THREE.NoToneMapping;
+    state.gl.setRenderTarget(satFbo);
+    state.gl.render(state.scene, state.camera);
+    state.gl.setRenderTarget(oldTarget);
+    state.gl.toneMapping = oldTone;
+    group.visible = true;
+
+    for (let idx = 0; idx < orbMaterials.length; idx++) {
+      const uniforms = orbMaterials[idx].orbUniforms;
+      uniforms.uSceneBuffer.value = satFbo.texture;
+      uniforms.uHasSceneBuffer.value = 1;
+      uniforms.uViewProjMatrix.value.copy(viewProjRef.current);
+    }
+  });
+
+  return (
+    <group ref={groupRef}>
+      {NODE_COLORS.map((hex, idx) => (
+        <mesh
+          key={hex}
+          geometry={satGeo}
+          material={orbMaterials[idx]}
+          scale={0.001}
+          visible={false}
+        />
+      ))}
+    </group>
+  );
+};
+
 /**
  * Chained 3D Refractive Artifact modeled in Blender:
  *  - Lightweight Blender Low-Poly TorusKnotCore (4,576 tris vs 10,240 procedural) paired with
  *    tuned real MeshTransmissionMaterial (backsideResolution 256, resolution 512, samples 6)
  *    -> 100% genuine obsidian crystal glass matching Vercel 5220408 at a fraction of the GPU cost.
  *  - Precision 32-facet beveled Quantum Atom, 128-segment diamond-bezel Gyroscopic Rings,
- *    and 5 sparkling 80-facet Geodesic Crystal Satellite Orbs sharing 1 GPU BufferGeometry.
+ *    and 5 Dark-Field Obsidian Refractive Crystal Satellite Orbs sharing 1 GPU BufferGeometry
+ *    and 1 lightweight shared FBO (0 passes on Hero).
  */
 export const MorphingLiquidCore: React.FC<MorphingLiquidCoreProps> = ({ highQuality }) => {
   const { scene } = useGLTF(LIQUID_CORE_GLB_PATH);
@@ -36,16 +196,11 @@ export const MorphingLiquidCore: React.FC<MorphingLiquidCoreProps> = ({ highQual
   const innerGemRef = useRef<THREE.Mesh>(null);
   const ringARef = useRef<THREE.Mesh>(null);
   const ringBRef = useRef<THREE.Mesh>(null);
-  const satellitesRef = useRef<THREE.Group>(null);
   const transmissionRef = useRef<any>(null);
+  const satelliteSpreadRef = useRef(0);
 
   const { viewport } = useThree();
   const isMobile = viewport.width < 4.5;
-
-  const satelliteAngles = useMemo(
-    () => Array.from({ length: 5 }, (_, i) => (i / 5) * Math.PI * 2),
-    []
-  );
 
   const assets = useMemo<ExtractedCoreAssets>(() => {
     const out: ExtractedCoreAssets = {
@@ -166,35 +321,8 @@ export const MorphingLiquidCore: React.FC<MorphingLiquidCoreProps> = ({ highQual
       );
     }
 
-    // 5 Geodesic Crystal Satellite Orbs (skip GPU draw when tucked away on Hero)
-    if (satellitesRef.current) {
-      const orbitSpeed = motionState.aumovioPulseActive ? 2.6 : 0.48;
-      satellitesRef.current.rotation.z = t * orbitSpeed;
-      satellitesRef.current.rotation.x = 0.45 + py * 0.2;
-
-      const children = satellitesRef.current.children;
-      for (let idx = 0; idx < children.length; idx++) {
-        const child = children[idx];
-        const isHovered = motionState.aumovioHoveredNode === idx || motionState.aumovioPulseActive;
-        const targetNodeScale = satelliteSpread * (isHovered ? 1.55 : 0.95);
-        const nextScale = THREE.MathUtils.lerp(child.scale.x, Math.max(0.001, targetNodeScale), dt * 7);
-        child.scale.setScalar(nextScale);
-        const visible = nextScale > 0.015;
-        child.visible = visible;
-
-        if (visible) {
-          const angle = satelliteAngles[idx];
-          const radius = THREE.MathUtils.lerp(0.45, 1.72, satelliteSpread);
-          child.position.set(
-            Math.cos(angle) * radius,
-            Math.sin(angle) * radius,
-            Math.sin(t * 1.6 + idx) * 0.22 * satelliteSpread
-          );
-          child.rotation.y = t * 0.9 + idx;
-          child.rotation.x = t * 0.55;
-        }
-      }
-    }
+    // Sync orbital spread to RefractiveSatelliteOrbs child (runs strictly after TorusKnot transmission)
+    satelliteSpreadRef.current = satelliteSpread;
 
     // Dynamic rainbow chromatic aberration boost on cursor movement / simulation pulse
     if (transmissionRef.current) {
@@ -274,21 +402,12 @@ export const MorphingLiquidCore: React.FC<MorphingLiquidCoreProps> = ({ highQual
           />
         </mesh>
 
-        {/* 5 Sparkling 80-Facet Geodesic Crystal Satellite Orbs sharing 1 Blender BufferGeometry */}
-        <group ref={satellitesRef}>
-          {NODE_COLORS.map((hex) => (
-            <mesh key={hex} geometry={assets.satGeo!} scale={0.001} visible={false}>
-              <meshStandardMaterial
-                color="#ffffff"
-                emissive={hex}
-                emissiveIntensity={1.9}
-                roughness={0.1}
-                metalness={0.5}
-                flatShading
-              />
-            </mesh>
-          ))}
-        </group>
+        {/* 5 Dark-Field Obsidian Refractive Crystal Satellite Orbs sharing 1 Blender BufferGeometry & 1 FBO */}
+        <RefractiveSatelliteOrbs
+          satGeo={assets.satGeo}
+          highQuality={highQuality}
+          satelliteSpreadRef={satelliteSpreadRef}
+        />
       </Float>
     </group>
   );
