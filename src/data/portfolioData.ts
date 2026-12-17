@@ -535,7 +535,7 @@ export const PORTFOLIO_DATA: Record<Language, PortfolioContent> = {
         school: 'University of Guadalajara (CUTonalá)',
         campus: 'Tonalá, Jalisco, MX',
         degree: 'Bachelor of Science in Computer Science',
-        period: '2023 – 2027 (Expected)',
+        period: '2023 – 2028 (Expected)',
         courseworkLabel: 'Core Systems Coursework',
         coursework: [
           'Data Structures & Algorithms',
@@ -961,7 +961,7 @@ export const PORTFOLIO_DATA: Record<Language, PortfolioContent> = {
         school: 'Universidad de Guadalajara (CUTonalá)',
         campus: 'Tonalá, Jalisco, MX',
         degree: 'Ingeniería en Ciencias Computacionales (B.S. in Computer Science)',
-        period: '2023 – 2027 (Esperado)',
+        period: '2023 – 2028 (Esperado)',
         courseworkLabel: 'Materias Clave de Ingeniería',
         coursework: [
           'Estructuras de Datos y Algoritmos',
